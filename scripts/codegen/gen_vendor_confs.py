@@ -4408,6 +4408,10 @@ def build_boxing_variants(conf_dir: Path, built: dict) -> dict:
             ) - BOXING_VARIANT_KEEP_GAPPED.get(platform, set())
         cpp_here = fg_cpp if platform in FLAGGEMS_CPP_PLATFORMS else set()
         routes = {op: route_boxing(op, cpp_here, py_here, gaps) for op in sorted(ops)}
+        if platform == "hygon" and "_unsafe_view" in routes:
+            # The R8 FlagGems pin lacks this export. Preserve ATen's aliasing
+            # and stride validation via the registered boxing kernel.
+            routes["_unsafe_view"] = BOXING_FALLBACK
         if platform == "nvidia":
             routes = {
                 op: (BOXING_FALLBACK if value == "cuda" else value)

@@ -993,6 +993,12 @@ def test_boxing_variants_are_routed_and_committed():
         )
 
 
+def test_hygon_boxing_variant_routes_unsafe_view_to_boxing():
+    """Keep SDPA training off the missing export in the R8 FlagGems pin."""
+    variants = g.build_boxing_variants(CONF_DIR, g.build_all(CONF_DIR))
+    assert variants["hygon"][1]["_unsafe_view"] == "boxing"
+
+
 @pytest.mark.parametrize("platform", sorted(g.BOXING_VARIANT_PLATFORMS))
 def test_boxing_variant_routes_only_flaggems_and_boxing(platform):
     """The premise of the file: a day-0 model is not trusted to anything but the
