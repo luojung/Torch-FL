@@ -577,6 +577,11 @@ def current_stream(device=None):
     return _real_current_stream(device)
 
 
+def set_stream(stream) -> None:
+    """Select the current stream for its device. Passing None is a no-op."""
+    _streams.set_stream(stream)
+
+
 def stream(s):
     """Select a stream for the region and restore the previous stream on exit."""
     return _streams.stream_scope(s)
@@ -855,6 +860,7 @@ __all__ = [
     "Stream",
     "Event",
     "current_stream",
+    "set_stream",
     "stream",
     "is_current_stream_capturing",
     "default_generators",
