@@ -3464,7 +3464,11 @@ def cuda_abi_measured_python_ops(filename: str) -> set:
         return METAX_FLAGGEMS_MEASURED | METAX_COMPOSITE_FLAGGEMS
     if filename == "backends_hygon.conf":
         platform = _platform_from_conf(filename)
-        return DCU_COMPOSITE_FLAGGEMS | SOFT_LOWP_FLAGGEMS_MEASURED.get(platform, set())
+        return (
+            DCU_COMPOSITE_FLAGGEMS
+            | {"randn.generator"}  # Keeps the explicit generator in its own stream.
+            | SOFT_LOWP_FLAGGEMS_MEASURED.get(platform, set())
+        )
     return set()
 
 

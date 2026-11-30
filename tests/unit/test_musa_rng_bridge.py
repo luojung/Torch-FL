@@ -250,3 +250,25 @@ def test_flaggems_philox_reaches_modules_imported_after_the_patch(monkeypatch):
     random.refresh_philox_bindings()
 
     assert late.philox_backend_seed_offset(64) == (-(1 << 63) + 7, 0)
+
+
+def test_hygon_philox_leaves_implicit_generator_on_dtk_stream(monkeypatch):
+    random_utils = _install_fake_flag_gems(monkeypatch)
+    calls = []
+
+    def reserve_seed(device, generator):
+        calls.append((device, generator))
+        return (1 << 63) + 7
+
+    flagos = types.SimpleNamespace(
+        _C=types.SimpleNamespace(_reserve_rng_seed=reserve_seed)
+    )
+    random.patch_philox("hygon", flagos)
+
+    explicit = types.SimpleNamespace(
+        device=types.SimpleNamespace(type="flagos", index=2)
+    )
+    assert random_utils.philox_backend_seed_offset(64) == (999, 64)
+    assert random_utils.philox_backend_seed_offset(64, explicit) == (-(1 << 63) + 7, 0)
+    assert random_utils.philox_backend_seed_offset(128) == (999, 128)
+    assert calls == [(2, explicit)]
