@@ -269,7 +269,8 @@ EXPECTED_FLAGGEMS_ROUTES: dict[str, int] = {
     # (see BOXING_VARIANT_FLAGGEMS_ROUTE_PLATFORMS in
     # scripts/codegen/gen_vendor_confs.py). The boxing lane reported the gap as
     # `assert 454 == 451` while that composite was still routed.
-    "dcu_boxing": 453,
+    # Boxing retains ATen view semantics and pairs Flash forward/backward.
+    "dcu_boxing": 451,
     # TsingMicro's conf is the other hand-maintained one: 81 routes, of which 65
     # are the plain `flaggems` key, 2 spell it `flagos_python` (a log name this
     # conf uses as a route value) and 14 are metadata-view routes on the vendor.
