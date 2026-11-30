@@ -142,15 +142,9 @@ def test_unavailable_or_invalid_heads_fail_before_checkout(tmp_path, pr):
     assert output == ""
 
 
-def test_pr_ci_does_not_depend_on_labels_or_target_branch():
+def test_label_events_and_dispatches_do_not_cancel_each_other_or_main_runs():
     events = WORKFLOW[True]
-    assert set(events["pull_request"]["types"]) == {
-        "opened",
-        "synchronize",
-        "reopened",
-        "ready_for_review",
-    }
-    assert "branches" not in events["pull_request"]
+    assert {"labeled", "unlabeled"} <= set(events["pull_request"]["types"])
     assert "paths-ignore" not in events["push"]
     group = WORKFLOW["concurrency"]["group"]
     assert "github.event_name" in group

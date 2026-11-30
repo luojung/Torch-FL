@@ -2,7 +2,7 @@
 
 ## Overview
 
-The ordinary MetaX wheel uses FlagGems on the MACA runtime. The optional native-host wheel uses the same `backends_metax.conf` name with measured routes staged at build time.
+MetaX is **FlagGems-primary by default**: the wheel routes the ops `backends_metax.conf` names to FlagGems and sends the rest to `cpu_fallback`, with no vendor torch package. An opt-in **boxing** wheel (`FLAGOS_BUILD_BOXING=1`) instead reuses PyTorch's CUDA boxing kernels (compiled with host `g++`, no `mxcc`) and bundles the MetaX-forked libtorch C++ runtime inside the wheel; that target machine needs only the stock `torch==2.10.0+cpu` wheel, this `torch_fl` wheel, and the `/opt/maca` driver runtime. Unless a section says otherwise, the rest of this guide describes the boxing wheel.
 
 **Status:** Stable. CI validates representative operator dispatch and factory/autograd tests on 8-GPU MetaX runners. FlagGems and model-level validation are not covered in CI.
 
@@ -34,7 +34,7 @@ No separate `torch+metax` wheel, no manual `LD_LIBRARY_PATH` configuration.
 
 ### Building the Wheel
 
-#### Step 1: Build the FlagGems Artifacts
+#### Step 1: Build the Boxing Artifacts
 
 On a machine with the MetaX SDK and `torch+metax` wheel available:
 
@@ -42,10 +42,16 @@ On a machine with the MetaX SDK and `torch+metax` wheel available:
 git clone https://github.com/flagos-ai/PyTorch-Plugin-FL.git
 cd PyTorch-Plugin-FL
 
-# Build the ordinary MetaX wheel
+# Default build: FlagGems-primary, no boxing kernels, no vendor libtorch
 FLAGOS_ACCELERATOR=metax \
   python setup.py bdist_wheel
 
+# Boxing build (opt-in): CUDA boxing kernels + bundled forked libtorch
+FLAGOS_ACCELERATOR=metax \
+  FLAGOS_BUILD_VENDOR=OFF \
+  FLAGOS_BUILD_BOXING=1 \
+  FLAGOS_VENDOR_TORCH_LIB=<path-to-torch+metax>/torch/lib \
+  python setup.py bdist_wheel
 ```
 
 **Parameters:**
@@ -147,7 +153,9 @@ pytest tests/integration/test_factory_ops.py -v --tb=short
 
 ### Automatic Mixed Precision
 
-Use the PyTorch AMP API with the `flagos` device name:
+MetaX boxing reuses the CUDA operator path while exposing PyTorch's device-generic
+AMP API through `flagos`. Both FP16 and BF16 are supported autocast targets, and
+`GradScaler` uses the boxed CUDA non-finite check and unscale kernels:
 
 ```python
 import torch_fl  # Import first on MetaX.
@@ -177,11 +185,12 @@ pytest tests/integration/test_amp_contract.py -m amp -v --tb=short
 The measured C550/MACA 3.8.0 coverage includes FP16 and BF16 lower-precision,
 FP32, optional-dtype, and promote autocast policies; nested state; non-finite
 unscale; finite scale growth; overflow backoff; and a forward/backward optimizer
-step. These measurements were taken on the former boxing wheel.
+step. This validation applies to the boxing path, not the legacy handwritten
+MetaX kernel mode.
 
 ### Low-Precision Matrix Operations
 
-The MetaX runtime provides software emulation for scalar FP8 and packed FP4 matrix
+MetaX boxing also provides software emulation for scalar FP8 and packed FP4 matrix
 inputs. The supported dtypes are `float8_e4m3fn`, `float8_e5m2`,
 `float8_e4m3fnuz`, `float8_e5m2fnuz`, `float8_e8m0fnu`, and
 `float4_e2m1fn_x2`. The shared device-side path decodes inputs to BF16 and uses
@@ -202,7 +211,7 @@ On the C550/MACA 3.8.0 environment used for this checkout, the complete marked s
 passed (`37 passed`), including all five FP8 formats, packed FP4, `mm`/`bmm`/`addmm`,
 `dtype`/`out` variants, non-square packed layouts, in-place `addmm_`, and the fail-closed
 scaled-mm check. Re-run the command above after changing the build or vendor runtime;
-The recorded 37 passes came from the former boxing wheel.
+the result applies to the CUDA-boxing path and not the legacy handwritten MetaX kernel mode.
 
 The suite is measured with the tests' own 4x4 and `(2, 4, 4)` operands. A decoded BF16
 pair is still handed to the route the conf names rather than computed in place, so an
@@ -214,7 +223,7 @@ way; they are outside what this path was measured on.
 
 ### torch.compile and FlagTree
 
-The MetaX backend uses `torch.compile(backend="flagos")` with either the MetaX
+The boxing path supports `torch.compile(backend="flagos")` with either the MetaX
 Triton distribution or a MetaX-enabled [FlagTree](https://github.com/flagos-ai/FlagTree)
 build. FlagTree installs the module named `triton`; `FLAGOS_USE_FLAGTREE=1`
 asserts that this replacement is active rather than switching it at runtime.
@@ -263,16 +272,13 @@ outside a FlagTree environment.
 
 ## FlagGems on MetaX
 
-The ordinary wheel uses the FlagGems routes in `backends_metax.conf`.
-An operator with no device route reaches `cpu_fallback`. The opt-in AOT wheel
-stages its measured routes under the same config filename.
+Every MetaX wheel compiles the FlagGems Python dispatch slot, and `backends_metax.conf` is FlagGems-first. `import torch_fl` therefore routes 586 of the conf's 2037 ops to the FlagGems Python path and 15 to the FlagGems C++ path on its own; everything else -- including the ops `triton-metax` cannot compile (`mm`/`bmm`/`mean.dim`/`sum.dim_IntList` and others, where FlagGems uses a SPLIT_K kwarg or a CUDA-context path `triton-metax` rejects) -- is `none` and reaches `cpu_fallback`. A default conf never routes boxing. A boxing wheel that needs those ops on the CUDA kernel selects the opt-in day-0 table explicitly (`FLAGOS_BACKEND_CONFIG=<install>/torch_fl/configs/backends_metax_boxing.conf`); see `AGENTS.md`, "Day-0 boxing confs".
 
-The `scaled_dot_product_attention` wrapper checks which inputs the FlagGems
-kernel supports. Other inputs use the ATen composite on flagos tensors, and
-the constituent operators follow their own routes.
+The ten `flaggems_cpp` routes need a FlagGems built for MACA (the `cpp/` half, `-DFLAGGEMS_BACKEND=MACA`) linked into the wheel; without it the dispatcher sees an empty C++ slot and boxes them. `_softmax` and `embedding` are on the Python path rather than the C++ one until that C++ wiring lands — see *Native Backend Route Changes* in the operator-support reference.
 
-FlagGems is a runtime dependency for the operators routed to it. A missing
-FlagGems callable raises at dispatch.
+One of the 594 is not a leaf op: `scaled_dot_product_attention` is a composite, and its conf key is read by the private-use kernel itself rather than by the dispatcher, so the route is taken only for the shapes `FlagGemsEligible` in `csrc/aten/sdp_choice_stub.cc` admits — bf16, 4-D, head_dim 128, sequence length 1024 or more, and no mask, causal flag or `scale`. Every other shape falls through to the composite tail under the same conf key: on a boxing wheel that tail boxes onto the CUDA kernel, and on the default FlagGems-primary wheel it calls the composite on the flagos tensors so its leaves reach FlagGems or `cpu_fallback`. On a boxing wheel, `FLAGOS_OP_scaled_dot_product_attention=cuda` takes the boxing route for every shape; on the default wheel that key names the unregistered `cuda` backend, so leave it unset.
+
+There is no switch that turns this on: routing is a property of the build (`torch_fl/__init__.py:_select_backend_config`), not of an environment variable. The practical consequence is that FlagGems is a runtime **dependency** rather than an option — an op routed to a FlagGems backend whose callable is absent raises at dispatch instead of falling back to boxing.
 
 Two target-side dependencies, neither of them on PyPI:
 
@@ -313,7 +319,7 @@ print(f'FlagGems SILU result: {result.cpu().item():.4f}')
 
 The dispatch log line the run prints for `silu` names the backend that served it (`[flagos dispatch] silu -> flagos_python`) — the conf's route, not an environment switch. `tests/integration/ops/backend_conf.py:routed_backend()` resolves that name from the conf so a test can assert it on any platform.
 
-Install the pinned FlagTree and FlagGems wheels before using the MetaX operator routes.
+Without FlagTree or FlagGems installed, the 604 ops routed to a FlagGems backend raise at dispatch. `backends_metax.conf` is FlagGems-first in both the default and the boxing wheel, so those routes raise instead of falling back. The only pure-boxing table is the opt-in day-0 `backends_metax_boxing.conf` (`FLAGOS_BACKEND_CONFIG=...`), which routes nothing to FlagGems beyond what `backends_metax.conf` measured.
 
 ## Distributed (Experimental)
 
@@ -434,14 +440,13 @@ is involved any more.
 
 ### Wheel Too Large for PyPI
 
-Optional native precision builds can be larger when they include vendor
-libraries. Use the MetaX package index for published wheels.
+**Expected behavior.** The bundled forked libtorch causes the wheel to exceed PyPI's 100 MB limit (~1.1 GB). Distribute via a private package index or direct file transfer.
 
 ### FlagGems: `ModuleNotFoundError: No module named 'flag_gems'`
 
-The FlagGems Python dispatcher resolves the selected callable from the installed
-`flag_gems` package. Install the package and the MetaX Triton provider described
-in [FlagGems on MetaX](#flaggems-on-metax).
+**Cause:** `backends_metax.conf` routes 594 ops to the FlagGems Python path by default — 593 leaf ops plus the `scaled_dot_product_attention` composite described in *FlagGems on MetaX* — and `csrc/aten/backends/flagos/python_op_caller.cc:GetFunc` resolves each kernel by `getattr` on `flag_gems` at dispatch time. Without the package those routes raise rather than fall back. On a boxing wheel the composite is the one route that can be turned off without the package: `FLAGOS_OP_scaled_dot_product_attention=cuda` returns it to the CUDA boxing kernel and leaves every other route alone.
+
+**Fix:** Install FlagGems and a MetaX FlagTree Triton as shown in *FlagGems on MetaX* above. When reusing a copy that is already on the machine, check that it resolves the names rather than that it reports a version: an editable source tree reports `flag_gems.__version__ == "0.0.0"`.
 
 ## Further Reading
 

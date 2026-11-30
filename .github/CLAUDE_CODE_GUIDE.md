@@ -300,14 +300,15 @@ Create one commit per platform for easy review.
 Claude Code has session memory. Use it:
 
 ```
-User: "Remember: change the ATen wrapper generators when updating generated
-sources under csrc/aten/generated."
+User: "Remember: in this repo, CUDA boxing kernels are in
+csrc/aten/generated/cuda_kernels.cc and are auto-generated.
+Never edit that file directly - edit the template instead."
 
 Claude: [Saves to memory]
 
 # Later in session:
-User: "Update the generated FlagGems kernel wrapper"
-Claude: [Changes the generator and refreshes its output]
+User: "Fix the CUDA relu kernel"
+Claude: [Remembers to edit template, not generated file]
 ```
 
 ## Debugging Claude Code Issues

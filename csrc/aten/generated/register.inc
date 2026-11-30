@@ -6909,18 +6909,42 @@ at::Tensor & WrapperZerosLikeOut(const at::Tensor & self, ::std::optional<at::Me
   m.impl("bartlett_window.periodic", WrapperBartlettWindowPeriodic);
   m.impl("bartlett_window.periodic_out", WrapperBartlettWindowPeriodicOut);
   m.impl("batch_norm_backward", WrapperBatchNormBackward);
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_backward_elemt", WrapperBatchNormBackwardElemt);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_backward_elemt.out", WrapperBatchNormBackwardElemtOut);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_backward_reduce", WrapperBatchNormBackwardReduce);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_backward_reduce.out", WrapperBatchNormBackwardReduceOut);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_elemt", WrapperBatchNormElemt);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_elemt.out", WrapperBatchNormElemtOut);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_gather_stats", WrapperBatchNormGatherStats);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_gather_stats.out", WrapperBatchNormGatherStatsOut);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_gather_stats_with_counts", WrapperBatchNormGatherStatsWithCounts);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_gather_stats_with_counts.out", WrapperBatchNormGatherStatsWithCountsOut);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_stats", WrapperBatchNormStats);
+#endif
+#ifndef FLAGOS_GEN_SKIP_SYNC_BATCH_NORM
   m.impl("batch_norm_stats.out", WrapperBatchNormStatsOut);
+#endif
   m.impl("batch_norm_update_stats", WrapperBatchNormUpdateStats);
   m.impl("batch_norm_update_stats.out", WrapperBatchNormUpdateStatsOut);
   m.impl("bernoulli", WrapperBernoulli);

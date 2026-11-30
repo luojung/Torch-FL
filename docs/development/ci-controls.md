@@ -8,18 +8,37 @@ test groups come from the shared integration manifest.
 
 | Event | Hardware selection |
 | --- | --- |
-| Pull request, including documentation-only changes | Every configured platform |
-| Push or daily schedule | Every configured platform |
+| PR with `platform:all` | Every configured platform |
+| PR with one or more `platform:<name>` labels | The union of the labeled platforms |
+| PR with an unknown routing label | Every platform, conservatively |
+| PR without routing labels | Platforms affected by the changed files |
+| Documentation-only PR without routing labels | No hardware jobs; shared checks still run |
+| Push or daily schedule | Every platform |
 | Manual dispatch | `platforms=all` or a comma-separated platform list |
 
-The automatic pull request plan requires the ten hardware lanes `apple`,
+Routing labels take precedence over changed-file filtering, following upstream
+policy. For example, a shared workflow change with `platform:nvidia` selects
+NVIDIA and its boxing lane. Without routing labels, shared code or unavailable
+diffs select every platform. The plan records the diff audit fields and the
+label's `label_priority` selection policy. The gate validates every lane in
+that selected matrix; it does not imply a full-platform run.
+Adding or removing labels reruns PR CI. Supported platform names are `apple`,
 `ascend`, `enflame`, `hygon`, `iluvatar`, `kunlunxin`, `metax`, `mthreads`,
-`nvidia` and `thead`. It retains the changed files for audit. The workflow
-starts on PR creation, updates, reopening and marking a draft ready for review.
+`nvidia` and `thead`.
 
-FlagCICD Entry uses `paths_watch` in the platform configs for diff-based
-diagnostic selection. Selection there retains both paths when a file moves.
-Shared or unknown paths and unavailable diffs select the full matrix.
+Each `.github/configs/<platform>.yml` declares `paths_watch`: exact file names,
+directory prefixes ending in `/`, or shell-style globs. Its own configuration
+and dedicated workflow automatically belong to that lane. Shared code or an
+unrecognized code path selects all lanes; a recognized vendor change must not
+hide an unrelated shared change in the same PR. Missing or invalid watch
+metadata also selects all lanes. A failed Git comparison selects all lanes.
+
+Selection compares the immutable PR base and head commits and includes both
+paths when files move between platforms. Watch lists include shared consumers:
+CUDA runtime sources affect CUDA, DCU and PPU, while the CUDA allocator header
+also affects MetaX. Keep these relationships aligned with
+`cmake/flagos_platforms.json` and the runtime build configuration when adding or
+changing a platform.
 
 ## Functional profiles
 
@@ -30,25 +49,18 @@ nightly requests require `platforms=all`. `weekly` is reserved and rejected
 before hardware dispatch. Both CI and FlagCICD Entry expose these profile names.
 See [Functional CI profiles](ci-test-tiers.md) for execution and evidence rules.
 
-## Required pull request check
+## One required check
 
-**PR hardware parity** succeeds after the shared checks, all required hardware
-lanes and all common regression cases pass on the same PR merge revision.
-Each lane builds its ordinary wheel, runs preflight and tests the installed
-wheel. The aggregate check validates the plan and compares the collected
-common pytest node IDs and outcomes across lanes. A missing lane, stale report,
-different inventory, incomplete execution, skipped case or expected failure
-blocks acceptance.
+The top-level job named **CI complete** runs after the shared checks and every
+hardware pipeline. Shared checks and every selected platform must succeed.
+Unselected platforms may skip. A selected platform that unexpectedly skips,
+fails or is cancelled blocks the gate, as does missing or invalid discovery
+output. A documentation-only PR can pass after its shared checks succeed.
 
-Every fix and feature must work on all ten platforms. Keep the shared cases
-in `tests/integration/common/`. Each case exercises the same behavior with
-the same inputs, reference and assertions. Add a case when the existing suite
-does not cover the change. The [repository acceptance rules](../../AGENTS.md#cross-platform-pr-acceptance)
-describe the contract.
-
-Protect `main` with the required GitHub Actions check **PR hardware parity**
-and an up-to-date merge revision. Push, nightly and diagnostic runs report
-**CI complete**.
+A repository administrator can make **CI complete** the required status check
+in the branch protection rule or ruleset. Adding the job does not change that
+repository setting automatically. Do not substitute individual platform job
+names for this aggregate check.
 
 ## `/ci` comments
 
@@ -77,13 +89,14 @@ heads cannot dispatch. Separate concurrency groups keep a requested PR run from
 cancelling main, nightly CI or another PR's requested run.
 
 Requested runs provide diagnostics for the PR head. Their check run belongs to
-the dispatch ref. The PR's required check comes from its automatic full-matrix run.
+the dispatch ref; they do not replace the ordinary PR's required **CI complete**
+check or publish a synthetic passing check on the PR commit.
 
 ## Bounded network retry
 
 `flaky-retry.yml` listens for completed, failed runs of `ci.yml`. It checks the
 actual run and all failed root jobs using the GitHub API. It excludes the
-dependent summary checks from root-cause classification.
+dependent **CI complete** summary from root-cause classification.
 
 A platform outcome job succeeds when it successfully describes an upstream
 hardware failure; that failure remains in the report and blocks the shared gate.
@@ -163,10 +176,11 @@ configuration jobs use sibling `control/` and `source/` directories; a path or
 symlink submitted inside the source tree cannot redirect the trusted checkout.
 Configuration outputs remain relative to the hardware job's source checkout.
 
-One planning call reads each platform file once. Routing, manifest composition
-and configuration fingerprinting share the parsed data and the original bytes.
-Each platform has one lane and its own environment expectations. Runner labels
-must be nonempty after whitespace is stripped.
+One planning call reads each platform file once. Routing, boxing selection,
+compilation and configuration fingerprinting reuse that call's parsed data and
+original bytes, without a process-global cache. Each lane receives its own copy
+so default and boxing expectations cannot mutate one another. Runner labels must
+be nonempty strings, including after whitespace is stripped.
 
 A failed-job rerun may reuse the original producer's artifact in the same run;
 the consumer still checks its exact context and hash, and rejects a future
@@ -204,7 +218,7 @@ counts. The CPU platform reporter supplies the independently generated planned
 group list to that same validator. A self-consistent execution inventory cannot
 hide a group omitted from the plan's required execution.
 
-`flagcicd_report.py` handles the PR, ordinary CI and FlagCICD summary checks.
+`flagcicd_report.py` now handles both `CI complete` and `FlagCICD complete`.
 Each gate downloads the exact full plan and platform outcomes, validates the
 artifact against its compact context/current run/trusted control commit, then
 checks the plan's `expected_shared_checks` and expected lanes. Report identities
@@ -267,8 +281,10 @@ A standalone codegen dispatch has this narrower scope; use full CI for both.
 
 Explicit test files and generator checks must not be listed in both CPU
 workflows. The routing contract tests check unique ownership and preserve the
-required dependencies. Device and installed-wheel checks still run in the
-platform pipelines.
+required dependencies. This policy does not remove device or installed-wheel
+checks: identical filenames on default/boxing or different vendor environments
+can represent different validation. Reducing those checks requires evidence of
+equivalent environments and behavior, not a filename-based exclusion list.
 
 Platform-agnostic CI runs regression tests for selection, routing, required gate
 results, checkout resolution, comment dispatch, network classification and retry

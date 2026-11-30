@@ -14,6 +14,12 @@
 
 set(LIBRARY_NAME torch_fl)
 
+option(FLAGOS_BUILD_VENDOR "Build the FLAGOS_ACCELERATOR vendor's native kernels (no-op where the vendor ships none)" ON)
+option(FLAGOS_BUILD_FLAGGEMS "Build FlagGems Python kernel wrappers (calls via Python, no C++ linking)" ON)
+option(FLAGOS_BUILD_BOXING "Build generated CUDA boxing kernels (CUDA-ABI vendor path)" ON)
+option(FLAGOS_BUILD_FLAGGEMS_CPP "Build FlagGems C++ kernel wrappers (requires liboperators.so)" ON)
+option(FLAGOS_BUILD_TILEOPS "Build TileOPs kernel wrappers (calls via Python, no C++ linking)" ON)
+
 # The main library owns ATen, profiling, and the common runtime. Each
 # accelerator runtime, the Python bindings, and the AOT hosts have their own
 # build entry points.
@@ -238,11 +244,52 @@ else()
       list(FILTER SOURCE_FILES EXCLUDE REGEX ".*/aten/backends/${_vendor_dir}/.*")
     endif()
   endforeach()
+  # MUSA's toolkit may ship no buildable mudnn (CMakeLists.txt decides). The
+  # vendor trees go after the loop above, so this does not depend on which
+  # directory names the MUSA row lists.
+  if(_flagos_is_musa AND NOT FLAGOS_MUSA_VENDOR_SLOT)
+    list(FILTER SOURCE_FILES EXCLUDE REGEX ".*/aten/backends/mthreads/.*")
+    add_compile_definitions(FLAGOS_MUSA_NO_VENDOR_SLOT=1)
+    message(STATUS "MUSA build without the vendor kernel slot (no mudnn C++ SDK)")
+  endif()
   message(STATUS "FLAGOS_BUILD_VENDOR=ON for accelerator: ${FLAGOS_ACCELERATOR} (vendor ${FLAGOS_PLATFORM_VENDOR})")
 endif()
 
-# The FlagGems and TileOPs wrappers call their Python kernels through this
-# bridge. MetaX and GCU also use it from their runtime.
+# Generated CUDA boxing kernels (CUDA-ABI vendor path: the wheel bundles the
+# vendor's libtorch_cuda.so and these wrappers re-dispatch PrivateUse1 ->
+# CUDA into it). Vendors with no CUDA runtime at all (gcu: the tops stack
+# exports no cuda symbols; musa: torch_musa registers under PrivateUse1,
+# never the CUDA key) build with FLAGOS_BUILD_BOXING=OFF, which drops them; the
+# mthreads wrappers under aten/backends/mthreads/generated/ replace them there.
+if(NOT FLAGOS_BUILD_BOXING)
+  list(FILTER SOURCE_FILES EXCLUDE REGEX ".*/aten/generated/cuda_kernels\\.cc$")
+  message(STATUS "FLAGOS_BUILD_BOXING=OFF: no generated CUDA boxing kernels")
+endif()
+
+# FLAGOS_BUILD_FLAGGEMS path: keep csrc/aten/backends/flagos/python_op_caller.cc and
+# build csrc/aten/generated/flaggems_python_kernels.cc with FLAGOS_FLAGGEMS_PYTHON
+# defined (below). The stale C++/python_wrapper files were removed; nothing to
+# exclude here.
+
+# Drop the flagos backend (only python_op_caller.{h,cc} lives here) when nothing
+# left in SOURCE_FILES needs it. Three independent consumers:
+#
+#   * the FlagGems dispatch paths (FLAGOS_BUILD_FLAGGEMS_CPP / FLAGOS_BUILD_FLAGGEMS), which call
+#     into Python through it;
+#   * the TileOPs path (FLAGOS_BUILD_TILEOPS), which reaches its TileLang kernels the
+#     same way;
+#   * generated/cuda_kernels.cc, whose native RNG kernels call
+#     GetFlagosDefaultCudaGenerator() unconditionally since the unified-RNG
+#     generator injection, regardless of the FlagGems dispatch path;
+#   * the MetaX boxing build, whose vendor runtime calls the same provider even
+#     with FlagGems off.
+#
+# The second consumer is why this test runs *here* and reads SOURCE_FILES
+# instead of options: cuda_kernels.cc is generated code under aten/generated/,
+# governed by FLAGOS_BUILD_BOXING -- not by any vendor switch (the gcu/musa builds
+# exclude it through FLAGOS_BUILD_BOXING=OFF). Keying on options instead once left
+# dcu linking with an undefined GetFlagosDefaultCudaGenerator (its boxing
+# kernels ride the hipified DTK torch, not any switch).
 set(_needs_python_op_caller OFF)
 if(FLAGOS_BUILD_FLAGGEMS_CPP OR FLAGOS_BUILD_FLAGGEMS OR FLAGOS_BUILD_TILEOPS)
   set(_needs_python_op_caller ON)
@@ -253,6 +300,11 @@ endif()
 if(_flagos_is_gcu)
   set(_needs_python_op_caller ON)
 endif()
+foreach(_src IN LISTS SOURCE_FILES)
+  if(_src MATCHES ".*/aten/generated/cuda_kernels\\.cc$")
+    set(_needs_python_op_caller ON)
+  endif()
+endforeach()
 if(NOT _needs_python_op_caller)
   list(FILTER SOURCE_FILES EXCLUDE REGEX ".*/aten/backends/flagos/.*")
 endif()
@@ -419,8 +471,8 @@ if(FLAGOS_BUILD_FLAGGEMS)
   target_compile_definitions(${LIBRARY_NAME} PRIVATE FLAGOS_FLAGGEMS_PYTHON)
 endif()
 if(FLAGOS_NATIVE_HOSTS)
-  if(NOT FLAGOS_BUILD_FLAGGEMS OR FLAGOS_BUILD_FLAGGEMS_CPP OR FLAGOS_BUILD_TILEOPS)
-    message(FATAL_ERROR "Native hosts require FlagGems with FlagGems C++ and TileOPs disabled")
+  if(NOT FLAGOS_BUILD_FLAGGEMS OR FLAGOS_BUILD_BOXING OR FLAGOS_BUILD_FLAGGEMS_CPP OR FLAGOS_BUILD_TILEOPS)
+    message(FATAL_ERROR "Native hosts require FlagGems with boxing, FlagGems C++ and TileOPs disabled")
   endif()
   target_compile_definitions(${LIBRARY_NAME} PRIVATE FLAGOS_NATIVE_HOSTS=1)
   if(_flagos_is_metax AND FLAGOS_BUILD_VENDOR)
@@ -433,6 +485,11 @@ include("${PROJECT_SOURCE_DIR}/cmake/FlagosRegistration.cmake")
 flagos_write_registration("${CMAKE_CURRENT_SOURCE_DIR}/aten"
     "${CMAKE_CURRENT_BINARY_DIR}/register_ops.inc")
 target_include_directories(${LIBRARY_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
+# Used by the wrappers and runtime code that need the boxing kernels.
+if(FLAGOS_BUILD_BOXING)
+  target_compile_definitions(${LIBRARY_NAME} PRIVATE FLAGOS_BOXING_BUILD=1)
+endif()
 
 # Compile the FlagGems C++ dispatch kernels (flaggems_cpp_kernels.cc, guarded by
 # this macro) only when linking against liboperators.so is requested.
@@ -450,16 +507,40 @@ if(FLAGOS_BUILD_TILEOPS)
   target_compile_definitions(${LIBRARY_NAME} PRIVATE FLAGOS_TILEOPS)
 endif()
 
-# Dispatch diagnostics and wheel metadata use the same configured kernel sets.
-flagos_write_build_config("${PROJECT_BINARY_DIR}/build-config.json" _kernel_sets)
-list(JOIN _kernel_sets "," FLAGOS_BUILTIN_KERNELS)
+# The kernel sets this wheel actually contains, as one comma-separated list, so
+# a dispatch failure can say whether the backend is missing because this build
+# never compiled it rather than leaving the user to guess. Names match
+# setup.py::KERNEL_SET_NAME, which writes the same set into the generated
+# torch_fl/_build_config.py; the two must not diverge, so the -D and the record
+# are both derived from these very options.
+set(FLAGOS_BUILTIN_KERNELS "")
+if(FLAGOS_BUILD_VENDOR)
+  string(APPEND FLAGOS_BUILTIN_KERNELS "vendor,")
+endif()
+if(FLAGOS_BUILD_FLAGGEMS)
+  string(APPEND FLAGOS_BUILTIN_KERNELS "flaggems,")
+endif()
+if(FLAGOS_BUILD_BOXING)
+  string(APPEND FLAGOS_BUILTIN_KERNELS "boxing,")
+endif()
+if(FLAGOS_BUILD_FLAGGEMS_CPP)
+  string(APPEND FLAGOS_BUILTIN_KERNELS "flaggems_cpp,")
+endif()
+if(FLAGOS_BUILD_TILEOPS)
+  string(APPEND FLAGOS_BUILTIN_KERNELS "tileops,")
+endif()
 message(STATUS "torch_fl kernel sets: ${FLAGOS_BUILTIN_KERNELS}")
 target_compile_definitions(${LIBRARY_NAME} PRIVATE
     FLAGOS_BUILTIN_KERNELS="${FLAGOS_BUILTIN_KERNELS}"
 )
 
-# The CPU torch wheel omits c10/cuda/impl/cuda_cmake_macros.h. The platform
-# table selects this define for builds that can include those CUDA headers.
+# The CPU-only torch wheel ships c10/cuda headers but not the CUDA-build-only
+# c10/cuda/impl/cuda_cmake_macros.h. A boxing build's nvidia_memory.h includes
+# CUDACachingAllocator.h to delegate flagos allocation to the CUDA caching
+# allocator; this macro tells CUDAMacros.h to skip that generated configure
+# file. Not needed for Ascend (which does not include c10/cuda headers), and
+# inert on the default FlagGems-primary wheel, where boxing is off and no
+# c10/cuda header is pulled in at all -- the flag is per platform in the table.
 if(FLAGOS_PLATFORM_C10_CUDA_CONFIGURE)
   target_compile_definitions(${LIBRARY_NAME} PRIVATE C10_CUDA_NO_CMAKE_CONFIGURE_FILE)
 endif()
@@ -470,7 +551,11 @@ if(NOT FLAGOS_PLATFORM_USE_MACRO STREQUAL "")
   target_compile_definitions(${LIBRARY_NAME} PRIVATE ${FLAGOS_PLATFORM_USE_MACRO}=1)
 endif()
 
-# Publish the platform identifier to the native code.
+# FLAGOS_ACCEL_<UPPER> for every accelerator. The USE_* macro above is empty for
+# cuda and ppu and names a vendor SDK (USE_MACA, USE_DCU) at that, so it cannot
+# tell register.cc which FlagGems-primary register list a boxing-OFF CUDA-ABI
+# build should compile: cuda, metax, dcu, ppu and tsingmicro all share the one
+# `#else` arm there. This define is that discriminator and nothing else.
 string(TOUPPER "${FLAGOS_ACCELERATOR}" _FLAGOS_ACCEL_UPPER)
 target_compile_definitions(${LIBRARY_NAME} PRIVATE
     FLAGOS_ACCEL_${_FLAGOS_ACCEL_UPPER}=1
@@ -528,6 +613,23 @@ if(FLAGOS_BUILD_FLAGGEMS_CPP)
     list(APPEND _torch_fl_link_libs FlagGems::operators)
   elseif(TARGET operators)
     list(APPEND _torch_fl_link_libs operators)
+  endif()
+endif()
+
+if(_flagos_is_metax AND NOT FLAGOS_BUILD_VENDOR AND FLAGOS_BUILD_BOXING)
+  # The CPU TorchConfig used for the isolated Python environment does not
+  # declare MetaX's forked CUDA runtime. Link it directly so vendor-only ATen
+  # symbols are resolved by ELF instead of being left to process-global lookup.
+  # A build without boxing has no consumer of that runtime. In particular,
+  # native hosts keep the official CPU core, which cannot resolve its at::maca
+  # dependencies. MACA's device runtime is linked independently above.
+  set(_metax_torch_lib "$ENV{FLAGOS_VENDOR_TORCH_LIB}")
+  if(IS_DIRECTORY "${_metax_torch_lib}")
+    if(EXISTS "${_metax_torch_lib}/libtorch_cuda.so")
+      list(APPEND _torch_fl_link_libs
+        "${_metax_torch_lib}/libtorch_cuda.so")
+      target_link_options(${LIBRARY_NAME} PRIVATE "-Wl,--no-as-needed")
+    endif()
   endif()
 endif()
 
@@ -589,7 +691,7 @@ elseif(_flagos_is_iluvatar)
   endif()
 elseif(_flagos_is_musa)
   target_link_libraries(${LIBRARY_NAME} PRIVATE ${_torch_fl_link_libs})
-  if(FLAGOS_BUILD_VENDOR)
+  if(FLAGOS_BUILD_VENDOR AND FLAGOS_MUSA_VENDOR_SLOT)
     target_compile_definitions(${LIBRARY_NAME} PRIVATE FLAGOS_MUSA_KERNEL=1)
     # mudnn's headers and library both live in the MUSA toolkit, already on the
     # include path via cuda_runtime_compat. Nothing vendor-specific to stage: no
