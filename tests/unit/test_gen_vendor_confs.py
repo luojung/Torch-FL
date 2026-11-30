@@ -993,10 +993,13 @@ def test_boxing_variants_are_routed_and_committed():
         )
 
 
-def test_hygon_boxing_variant_routes_unsafe_view_to_boxing():
-    """Keep SDPA training off the missing export in the R8 FlagGems pin."""
+@pytest.mark.parametrize(
+    "op", ("_unsafe_view", "_flash_attention_forward", "_flash_attention_backward")
+)
+def test_hygon_boxing_variant_preserves_trial_routes(op):
+    """Keep view semantics and pair the Flash forward/backward implementations."""
     variants = g.build_boxing_variants(CONF_DIR, g.build_all(CONF_DIR))
-    assert variants["hygon"][1]["_unsafe_view"] == "boxing"
+    assert variants["hygon"][1][op] == "boxing"
 
 
 @pytest.mark.parametrize("platform", sorted(g.BOXING_VARIANT_PLATFORMS))
