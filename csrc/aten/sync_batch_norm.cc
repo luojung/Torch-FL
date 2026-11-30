@@ -16,6 +16,10 @@
 // devices across every backend, preserves FP32/FP64 accumulation, and avoids
 // the FlagGems #9378 sample-count / Bessel-correction defects.
 
+// The generated boxing registrations already own these PrivateUse1 schemas.
+// Do not override them with the native composite kernels in a boxing wheel.
+#if !defined(FLAGOS_BOXING_BUILD)
+
 #include <ATen/AccumulateType.h>
 #include <ATen/Functions.h>
 #include <c10/util/SmallVector.h>
@@ -448,3 +452,5 @@ TORCH_LIBRARY_IMPL(aten, PrivateUse1, m) {
 }
 
 } // namespace at::flagos
+
+#endif // !defined(FLAGOS_BOXING_BUILD)
