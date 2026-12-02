@@ -21,6 +21,7 @@ import pytest
 import torch_fl  # noqa: F401  # Load the vendor runtime before importing torch.
 import torch
 import torch.multiprocessing as mp
+from torch_fl import _platform
 
 _FLAGOS_ERROR = "torch.multiprocessing cannot share FlagOS storage"
 
@@ -29,14 +30,78 @@ def _increment(tensor):
     tensor.add_(1)
 
 
+def _mutate_flagos(tensor, expected, expected_stride, expected_offset):
+    assert tensor.device == torch.device("flagos:0")
+    assert tensor.stride() == expected_stride
+    assert tensor.storage_offset() == expected_offset
+    torch.testing.assert_close(tensor.cpu(), torch.tensor(expected))
+    tensor.add_(1)
+    torch.flagos.synchronize(tensor.device)
+
+
 @pytest.mark.anyplatform
-@pytest.mark.parametrize("size", [0, 2])
-def test_spawn_rejects_flagos_tensor(size):
-    tensor = torch.tensor([1.0] * size, device="flagos:0")
-    process = mp.get_context("spawn").Process(target=_increment, args=(tensor,))
+@pytest.mark.parametrize("case", ["empty", "contiguous", "strided"])
+def test_spawn_flagos_tensor(case):
+    if case == "empty":
+        initial = []
+        backing = torch.empty(0, device="flagos:0")
+        tensor = backing
+    elif case == "contiguous":
+        initial = [1.0, 2.0]
+        backing = torch.tensor(initial, device="flagos:0")
+        tensor = backing
+    else:
+        initial = [2.0, 4.0]
+        backing = torch.tensor([1.0, 2.0, 3.0, 4.0], device="flagos:0")
+        tensor = backing[1::2]
+    process = mp.get_context("spawn").Process(
+        target=_mutate_flagos,
+        args=(tensor, initial, tensor.stride(), tensor.storage_offset()),
+    )
     try:
-        with pytest.raises(RuntimeError, match=_FLAGOS_ERROR):
+        if _platform.build_info().platform == "dcu":
             process.start()
+            process.join(timeout=120)
+            assert process.exitcode == 0
+            expected = (
+                [1.0, 3.0, 3.0, 5.0] if case == "strided" else [x + 1 for x in initial]
+            )
+            torch.testing.assert_close(backing.cpu(), torch.tensor(expected))
+        else:
+            with pytest.raises(RuntimeError, match=_FLAGOS_ERROR):
+                process.start()
+    finally:
+        if process.pid is not None:
+            if process.is_alive():
+                process.terminate()
+            process.join(timeout=30)
+        process.close()
+
+
+def _check_retained_storage(tensor, release_sender):
+    assert release_sender.wait(timeout=90)
+    torch.testing.assert_close(tensor.cpu(), torch.tensor([1.0, 2.0]))
+
+
+@pytest.mark.anyplatform
+def test_spawn_keeps_exported_storage_alive():
+    ctx = mp.get_context("spawn")
+    gate = ctx.Event()
+    tensor = torch.tensor([1.0, 2.0], device="flagos:0")
+    process = ctx.Process(target=_check_retained_storage, args=(tensor, gate))
+    try:
+        if _platform.build_info().platform == "dcu":
+            process.start()
+            del tensor
+            reuse = torch.full((2,), 30.0, device="flagos:0")
+            torch.flagos.synchronize(0)
+            gate.set()
+            process.join(timeout=120)
+            assert process.exitcode == 0
+            torch.testing.assert_close(reuse.cpu(), torch.full((2,), 30.0))
+        else:
+            with pytest.raises(RuntimeError, match=_FLAGOS_ERROR):
+                process.start()
     finally:
         if process.pid is not None:
             if process.is_alive():
