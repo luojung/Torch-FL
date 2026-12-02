@@ -161,6 +161,23 @@ def _check_privateuse1_unclaimed() -> None:
     )
 
 
+def _register_multiprocessing_storage_reducer() -> None:
+    """Keep FlagOS storage out of PyTorch's CPU shared-memory reducer."""
+    from multiprocessing.reduction import ForkingPickler
+
+    from torch.multiprocessing.reductions import reduce_storage
+
+    def reduce_flagos_aware_storage(storage):
+        if storage.device.type == "flagos":
+            raise RuntimeError(
+                "torch.multiprocessing cannot share FlagOS storage across processes. "
+                "Move the tensor to CPU before sending it and back to FlagOS in the child."
+            )
+        return reduce_storage(storage)
+
+    ForkingPickler.register(torch.UntypedStorage, reduce_flagos_aware_storage)
+
+
 # Python registration is empty because operators use the C++ dispatcher.
 _registered_ops = []
 
@@ -527,6 +544,7 @@ def _phase_claim() -> None:
     torch.utils.rename_privateuse1_backend("flagos")
     torch._register_device_module("flagos", flagos)
     torch.utils.generate_methods_for_privateuse1_backend(for_storage=True)
+    _register_multiprocessing_storage_reducer()
 
     if _platform.build_info().platform == "gcu":
         from .compat.flaggems.device import install_gcu_device_probes
