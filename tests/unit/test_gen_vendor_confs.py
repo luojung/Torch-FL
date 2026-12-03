@@ -966,6 +966,7 @@ def test_boxing_variant_has_no_none_entries(platform):
     there -- that is exactly what makes it a day-0 file."""
     routes = g.build_boxing_variants(CONF_DIR, g.build_all(CONF_DIR))[platform][1]
     none_ops = [op for op, v in routes.items() if v.split("#", 1)[0].strip() == "none"]
+    none_ops = [op for op in none_ops if op not in g.BOXING_VARIANT_UNREGISTERED_OPS]
     assert not none_ops, f"{platform} variant routes {none_ops[:5]} to none"
 
 
@@ -1008,6 +1009,7 @@ def test_boxing_variant_routes_only_flaggems_and_boxing(platform):
     vendor's own kernel, with FlagGems where this platform has measured it."""
     routes = g.build_boxing_variants(CONF_DIR, g.build_all(CONF_DIR))[platform][1]
     keys = {v.split("#", 1)[0].strip() for v in routes.values()}
+    keys.discard('none')
     assert keys <= {"flaggems", "flaggems_cpp", "boxing"}, keys
     assert "boxing" in keys
 

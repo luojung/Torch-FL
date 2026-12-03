@@ -24,14 +24,15 @@ cpu_fallback. The net effect is FlagGems-primary routing: accelerated ops on the
 FlagGems Python path, the rest on cpu_fallback.
 
 ``csrc/aten/generated/register_boxing_<platform>.inc`` -- the same list minus
-the ``none`` routes, for a boxing build. That build can serve an op from the
-boxing kernels, but a default conf never routes ``boxing`` (AGENTS.md, "Day-0
-boxing confs"), so an op the conf routes to ``none`` must stay unregistered and
-reach cpu_fallback; claiming it raises "routed to 'none' ... but the op is
-registered on PrivateUse1". Measured on DCU: a boxing build claimed all 2037
-ops of ``register.inc`` and the first ``clone()`` of a flagos tensor failed on
-``empty_like``, which ``backends_hygon.conf`` routes to ``none`` for a routing
-reason (it is a view/factory contract, not a missing kernel).
+the ``none`` routes, for a boxing build. It is derived from the platform's
+``backends_<platform>_boxing.conf`` day-0 variant, not the FlagGems-primary
+default conf. That build can serve an op from the boxing kernels, but an op the
+boxing variant routes to ``none`` must stay unregistered and reach cpu_fallback;
+claiming it raises "routed to 'none' ... but the op is registered on
+PrivateUse1". Measured on DCU: a boxing build claimed all 2037 ops of
+``register.inc`` and the first ``clone()`` of a flagos tensor failed on
+``empty_like``, which the default ``backends_hygon.conf`` routes to ``none``
+for a routing reason (it is a view/factory contract, not a missing kernel).
 
 An op is emitted when all three hold:
 
@@ -91,8 +92,20 @@ PLATFORMS = ("nvidia", "metax", "hygon", "thead", "tsingmicro")
 # the list below. `_scaled_dot_product_attention` on metax/dcu is the same shape
 # with a whole-op override (csrc/aten/sdp_choice_stub.cc).
 HAND_REGISTERED_CLAIMS = {
-    "hygon": {"mm", "bmm"},
+    # The composite SDPA wrapper lives in sdp_choice_stub.cc and is compiled
+    # for the CUDA-ABI platforms. It is a hand-written PrivateUse1 and
+    # AutogradPrivateUse1 claim, not a generated CUDA wrapper.
+    "nvidia": {"scaled_dot_product_attention"},
+    "metax": {"scaled_dot_product_attention"},
+    "hygon": {"mm", "bmm", "scaled_dot_product_attention"},
+    "thead": {"scaled_dot_product_attention"},
 }
+
+# register.cc hand-claims the non-Ascend matmul composite on every CUDA-ABI
+# platform. Its derivative is only hand-implemented for Ascend, so the boxing
+# variant generator keeps matmul_backward at none on these platforms.
+for _platform in ('metax', 'hygon', 'thead'):
+    HAND_REGISTERED_CLAIMS[_platform].add('matmul')
 
 # Ops register.cc claims on every FlagGems-primary build that compiles the
 # soft-lowp prelude (its `mm`/`bmm` block), whatever their conf route. The
@@ -292,10 +305,15 @@ def boxing_kernel_ops():
     return {disp_to_op[d] for d in dispatchers if d in disp_to_op}
 
 
-def conf_routes(platform):
-    """op name -> route value for one platform's conf, comments stripped."""
+def conf_routes(platform, *, boxing=False):
+    """op name -> route value for one platform's generated conf."""
     routes = {}
-    path = CONFIGS / f"backends_{platform}.conf"
+    suffix = "_boxing" if boxing else ""
+    path = CONFIGS / f"backends_{platform}{suffix}.conf"
+    if boxing and not path.exists():
+        # TsingMicro has a boxing registration fragment but no day-0 variant;
+        # its sparse default conf is the build-time source of truth.
+        path = CONFIGS / f"backends_{platform}.conf"
     for line in path.read_text().splitlines():
         name, sep, rest = line.split("#", 1)[0].partition("=")
         if sep:
@@ -326,12 +344,13 @@ def boxing_target_ops(platform, wrappers, kernel_ops):
     wrapper symbol that does not exist. Each is named in the file's excluded
     list, so the difference is on the record rather than implicit.
     """
-    routes = conf_routes(platform)
+    routes = conf_routes(platform, boxing=True)
     unserved = {op for op, value in routes.items() if value == "none"}
     unkerneled = {
         op for op, value in routes.items() if value == "boxing" and op not in kernel_ops
     }
     by_hand = HAND_REGISTERED_CLAIMS.get(platform, set())
+    unkerneled -= by_hand
     claimed = sorted(
         op
         for op, value in routes.items()
@@ -353,7 +372,7 @@ def boxing_pair_claimed(platform, wrappers):
     plain key must be claimed by this list or by register.cc, which hands an
     ordinary call back through the pair. Metax's `mm` is neither.
     """
-    routes = conf_routes(platform)
+    routes = conf_routes(platform, boxing=True)
     by_hand = HAND_REGISTERED_CLAIMS.get(platform, set())
     out = {}
     for op, forwarder in PAIR_FORWARDERS_BOXING.items():

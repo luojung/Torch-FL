@@ -344,7 +344,22 @@ BOXING_VARIANT_FLAGGEMS_OPS = frozenset({"native_dropout", "native_dropout_backw
 # computation -- two routes under one key, the divergence the default conf's
 # claim already covers.
 BOXING_VARIANT_FLAGGEMS_ROUTE_PLATFORMS = frozenset({"hygon"})
+BOXING_VARIANT_UNREGISTERED_OPS = frozenset(
+    {
+        '__lshift__.Scalar',
+        '__lshift__.Tensor',
+        '__rshift__.Scalar',
+        '__rshift__.Tensor',
+        'conj_physical',
+        'matmul_backward',
+    }
+)
 BOXING_VARIANT_FLAGGEMS_ROUTE_NOTE = (
+    # These ATen keys are present in the full route universe but have no
+    # generated CUDA wrapper or hand-written PrivateUse1 implementation on the
+    # CUDA-ABI platforms. Keep them explicit as none in the boxing variant.
+    # `matmul` itself is hand-registered by Torch-FL; its derivative is not.
+
     "mm/bmm route to flaggems, as in the default conf, rather than to boxing:",
     "the DCU build compiles the soft-lowp matrix prelude, and a claim on these",
     "ops carries every dtype through it. Boxing the key would put an ordinary",
@@ -3956,8 +3971,9 @@ def render(
         lines += [
             "#",
             f"# Routing priority: flaggems_cpp > flaggems > tileops > {vendor}.",
-            "# Boxing reuses the CUDA kernels for every op, so nothing routes to",
-            "# 'none' here.",
+            "# Boxing reuses the CUDA kernels for every registered wrapper;",
+            "# explicit none entries remain for vendor-only keys without a",
+            "# CUDA wrapper or hand-written PrivateUse1 implementation.",
             "#",
         ]
     else:
@@ -4408,6 +4424,9 @@ def build_boxing_variants(conf_dir: Path, built: dict) -> dict:
             ) - BOXING_VARIANT_KEEP_GAPPED.get(platform, set())
         cpp_here = fg_cpp if platform in FLAGGEMS_CPP_PLATFORMS else set()
         routes = {op: route_boxing(op, cpp_here, py_here, gaps) for op in sorted(ops)}
+        for op in BOXING_VARIANT_UNREGISTERED_OPS:
+            if op in routes:
+                routes[op] = 'none'
         if platform == "hygon":
             if "_unsafe_view" in routes:
                 # The R8 FlagGems pin lacks this export. Keep ATen's view semantics.

@@ -84,6 +84,15 @@ PLATFORM_REGISTRATION = {
 # them: it is a native vendor backend, so its route key is ``kunlunxin``.
 BOXING_PLATFORMS = {"nvidia", "hygon", "metax", "thead"}
 
+# The composite SDPA override is hand-registered in sdp_choice_stub.cc for
+# the CUDA-ABI platforms; it is not emitted in register_boxing_<platform>.inc.
+BOXING_HAND_REGISTERED = {
+    platform: {"scaled_dot_product_attention"}
+    for platform in BOXING_PLATFORMS
+}
+for _platform in ('metax', 'hygon', 'thead'):
+    BOXING_HAND_REGISTERED[_platform].add('matmul')
+
 PLATFORMS = sorted(PLATFORM_REGISTRATION)
 
 # The platforms whose conf and registration set are held to agree in both
@@ -258,8 +267,9 @@ def test_a_boxing_claim_and_the_conf_route_agree_in_both_directions(platform):
     `empty_like` the other way round before the boxed list existed.
     """
     boxed = _registered_ops(GEN_DIR / f"register_boxing_{platform}.inc")
+    boxed |= BOXING_HAND_REGISTERED.get(platform, set())
     boxed |= _prelude_matrix_claims(platform)
-    routes = _parse_conf(CONF_DIR / f"backends_{platform}.conf")
+    routes = _parse_conf(CONF_DIR / f"backends_{platform}_boxing.conf")
     assert boxed, f"{platform} claims no boxed op"
     left_at_none = sorted(op for op in boxed if routes.get(op) == "none")
     assert not left_at_none, (
@@ -551,6 +561,10 @@ def test_boxing_platforms_have_no_none_entries(platform):
     """
     routes = _parse_conf(CONF_DIR / f"backends_{platform}_boxing.conf")
     none_ops = [op for op, v in routes.items() if v.split("#", 1)[0].strip() == "none"]
+    none_ops = [op for op in none_ops if op not in {
+        '__lshift__.Scalar', '__lshift__.Tensor', '__rshift__.Scalar',
+        '__rshift__.Tensor', 'conj_physical', 'matmul_backward',
+    }]
     assert not none_ops, f"{platform} routes {none_ops[:5]} to none"
 
 
