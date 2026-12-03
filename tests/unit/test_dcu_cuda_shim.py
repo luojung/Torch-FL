@@ -800,6 +800,9 @@ def test_is_current_stream_capturing_queries_hip_and_handles_uninitialized_state
         _get_native_default_raw_stream=lambda index: 0,
     )
     monkeypatch.setattr(_dcu_compat, "_load_hip", lambda: _Hip())
+    # Model the CPU wheel's missing C binding, not a real shim previously
+    # installed by another test in this process. Restore it on teardown.
+    monkeypatch.setattr(torch._C, "_cuda_isCurrentStreamCapturing", None, raising=False)
     _dcu_compat.patch_torch_cuda_for_dcu()
 
     # Before context init: returns False without touching the HIP driver.
