@@ -1398,6 +1398,11 @@ def gen_flaggems_python_kernel(
                 "    return at::mul(self, self);\n"
                 "#endif\n"
             )
+        elif op == "native_layer_norm":
+            prelude += (
+                "  auto mixed = TryFlagGemsMixedLayerNorm(input, normalized_shape, weight, bias, eps);\n"
+                "  if (std::get<0>(mixed).defined()) return mixed;\n"
+            )
         elif op == "cat":
             body = body.replace(
                 "  return result;",
@@ -1797,6 +1802,7 @@ def update_flaggems_out_adapters(path, funcs, *, check=False):
         ("add.Tensor", "functional_pure", {"alpha"}),
         ("mean.dim", "functional_pure", {"dtype"}),
         ("cat", "tensorlist_dim", set()),
+        ("native_layer_norm", "tuple_return", set()),
         ("pow.Tensor_Scalar", "functional_pure", set()),
         *((op, "functional_pure", set()) for op in FLAGGEMS_HCU_METADATA_ADAPTERS),
     ):
@@ -1818,6 +1824,7 @@ def update_flaggems_out_adapters(path, funcs, *, check=False):
                 "add.Tensor": "add",
                 "mean.dim": "mean_dim",
                 "cat": "cat",
+                "native_layer_norm": "native_layer_norm",
                 "pow.Tensor_Scalar": "pow_tensor_scalar",
                 "_unsafe_view": "_unsafe_view",
                 "transpose.int": "transpose",
@@ -2332,6 +2339,20 @@ def gen_tuple_return(op, fn_type, ret_type, args, func=None):
     # Layout normalization (e.g. native_group_norm.input) must run BEFORE the
     # guard so the contiguous copy happens while the tensor still lives on flagos.
     contig_lines, rename = _contiguous_prelude(op, args)
+    if op == "native_layer_norm_backward":
+        contig_lines += (
+            "#if defined(USE_DCU)\n"
+            "  // DTK boxing requires the activation and saved statistics to have the same dtype.\n"
+            "  const auto dtype = input.scalar_type();\n"
+            "  if ((dtype == at::kHalf || dtype == at::kBFloat16) && grad_out.scalar_type() == dtype &&\n"
+            "      mean.scalar_type() == at::kFloat && rstd.scalar_type() == at::kFloat) {\n"
+            f"    auto result = {kn}(grad_out.to(at::kFloat), input.to(at::kFloat),\n"
+            "        normalized_shape, mean, rstd, weight, bias, output_mask);\n"
+            "    if (std::get<0>(result).defined()) std::get<0>(result) = std::get<0>(result).to(dtype);\n"
+            "    return result;\n"
+            "  }\n"
+            "#endif\n"
+        )
 
     holder_lines = ""
     guard_names = [rename.get(n, n) for n in plain]
@@ -2352,6 +2373,27 @@ def gen_tuple_return(op, fn_type, ret_type, args, func=None):
 {unbox_lines}
   return result;
 }}"""
+
+
+def update_layer_norm_boxing_adapter(path, funcs, *, check=False):
+    op = "native_layer_norm_backward"
+    func = funcs[op]
+    with local.parametrize(
+        use_const_ref_for_mutable_tensors=func.use_const_ref_for_mutable_tensors,
+        use_ilistref_for_tensor_lists=not should_use_arrayref(func),
+    ):
+        _, result, args = unified_sig(func)
+    fn_type, _ = schema_to_cpp_name(op)
+    kernel = gen_tuple_return(op, fn_type, result, args, func)
+    current = path.read_text()
+    pattern = rf"{re.escape(result)} {kernel_name(fn_type)}\([^\n]*\) \{{.*?\n\}}"
+    expected, count = re.subn(pattern, lambda match: kernel, current, flags=re.S)
+    if count != 1:
+        raise ValueError(f"cannot uniquely refresh boxing adapter: {op}")
+    if check and current != expected:
+        raise SystemExit("stale LayerNorm boxing adapter")
+    if not check and current != expected:
+        path.write_text(expected)
 
 
 def _scalar_tensor_box_lines(args) -> str:
@@ -3135,6 +3177,9 @@ def main():
             out_dir / "flaggems_python_kernels.cc",
             funcs,
             check="--check-out-adapters" in sys.argv,
+        )
+        update_layer_norm_boxing_adapter(
+            out_dir / "cuda_kernels.cc", funcs, check="--check-out-adapters" in sys.argv
         )
         return
 
