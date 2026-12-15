@@ -648,6 +648,11 @@ def initialize(accelerator: str, cuda_alias_active: bool) -> None:
     # function for the measurement.
     ops.patch_index_put(accelerator)
 
+    # Bind FlagGems' Sparse COO value kernels solely onto SparsePrivateUse1 so
+    # COO coalesce/to_dense/addmm/spgemm work without touching dense PrivateUse1
+    # or SparseCsrPrivateUse1 routes.
+    ops.register_sparse_coo_ops(accelerator)
+
     # Same window again: these replace the launch path every FlagGems pointwise
     # op goes through, so they have to be in place before the first one runs.
     # See the function for the measurement.

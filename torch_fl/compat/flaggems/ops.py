@@ -657,6 +657,117 @@ def patch_index_put(accelerator: str):
         pass
 
 
+_SPARSE_COO_REGISTERED = False
+
+
+def register_sparse_coo_ops(accelerator: str) -> None:
+    """Bind FlagGems' Hygon Sparse COO kernels onto ``SparsePrivateUse1``.
+
+    Torch-FL's shared-env dispatch deliberately avoids ``flag_gems.enable()``
+    so ``PrivateUse1`` dense routes stay governed strictly by
+    ``FLAGOS_BACKEND_CONFIG`` (``backends_hygon_boxing.conf``). Because
+    ``csrc/aten/sparse_ops.cc`` only registers structural COO metadata ops on
+    ``SparsePrivateUse1`` (``Sparseflagos``), FlagGems' validated Triton COO
+    value kernels (``_coalesce``, ``_to_dense``, ``_sparse_sparse_matmul``,
+    and COO ``addmm`` / ``_sparse_addmm``) were left unreachable under default
+    ``import torch_fl``.
+
+    Registering solely on ``SparsePrivateUse1`` is orthogonal to both dense
+    ``PrivateUse1`` and compressed ``SparseCsrPrivateUse1`` dispatch tables, so
+    zero dense or CSR routes are altered.
+    """
+    global _SPARSE_COO_REGISTERED
+    if _SPARSE_COO_REGISTERED:
+        return
+    try:
+        from ... import _env
+
+        if _env.flag("FLAGOS_DISABLE_FLAGGEMS_PY"):
+            return
+        if platform_for(accelerator) != "dcu":
+            return
+        if not runtime.routes_to_flaggems():
+            return
+
+        lib = torch.library.Library("aten", "IMPL")
+        registered = 0
+
+        try:
+            from flag_gems.ops._coalesce import (
+                _coalesce as fg_coalesce,
+                _coalesce_out as fg_coalesce_out,
+            )
+
+            def _impl_coalesce(self):
+                return fg_coalesce(self)
+
+            def _impl_coalesce_out(self, out):
+                return fg_coalesce_out(self, out=out)
+
+            lib.impl("_coalesce", _impl_coalesce, "SparsePrivateUse1")
+            lib.impl("_coalesce.out", _impl_coalesce_out, "SparsePrivateUse1")
+            registered += 2
+        except Exception:
+            pass
+
+        try:
+            from flag_gems.ops.sparse_to_dense import sparse_to_dense as fg_to_dense
+
+            def _impl_to_dense(self, dtype=None, masked_grad=None):
+                return fg_to_dense(self, dtype=dtype, masked_grad=masked_grad)
+
+            lib.impl("_to_dense", _impl_to_dense, "SparsePrivateUse1")
+            registered += 1
+        except Exception:
+            pass
+
+        try:
+            from flag_gems.ops._sparse_sparse_matmul import (
+                _sparse_sparse_matmul as fg_spgemm,
+                _sparse_sparse_matmul_out as fg_spgemm_out,
+            )
+
+            def _impl_spgemm(self, other):
+                return fg_spgemm(self, other)
+
+            def _impl_spgemm_out(self, other, out):
+                return fg_spgemm_out(self, other, out=out)
+
+            lib.impl("_sparse_sparse_matmul", _impl_spgemm, "SparsePrivateUse1")
+            lib.impl("_sparse_sparse_matmul.out", _impl_spgemm_out, "SparsePrivateUse1")
+            registered += 2
+        except Exception:
+            pass
+
+        try:
+            from flag_gems.ops._sparse_addmm import (
+                _sparse_addmm as fg_sparse_addmm,
+                _sparse_addmm_out as fg_sparse_addmm_out,
+            )
+
+            def _impl_sparse_addmm(self, mat1, mat2, beta=1, alpha=1):
+                return fg_sparse_addmm(self, mat1, mat2, beta=beta, alpha=alpha)
+
+            def _impl_sparse_addmm_out(self, mat1, mat2, beta=1, alpha=1, out=None):
+                return fg_sparse_addmm_out(
+                    self, mat1, mat2, beta=beta, alpha=alpha, out=out
+                )
+
+            lib.impl("addmm", _impl_sparse_addmm, "SparsePrivateUse1")
+            lib.impl("addmm.out", _impl_sparse_addmm_out, "SparsePrivateUse1")
+            lib.impl("_sparse_addmm", _impl_sparse_addmm, "SparsePrivateUse1")
+            lib.impl("_sparse_addmm.out", _impl_sparse_addmm_out, "SparsePrivateUse1")
+            registered += 4
+        except Exception:
+            pass
+
+        if registered:
+            _PATCH_LIBS.append(lib)
+            _SPARSE_COO_REGISTERED = True
+    except Exception:
+        pass
+
+
 def patch_layer_norm_backward(accelerator: str) -> None:
     """Correct flag_gems' layer-norm backward for inputs above 2-D.
 
