@@ -88,3 +88,28 @@ def test_mixed_layernorm_preserves_statistics_and_backward(
                 )
             else:
                 torch.testing.assert_close(result.cpu(), reference)
+
+
+@pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
+def test_same_dtype_reduced_precision_layernorm_backward(dtype):
+    """Ensure the mixed-affine DCU adapter does not intercept same-dtype FP16/BF16."""
+    rng = torch.Generator().manual_seed(0)
+    x_cpu = torch.randn(4, 32, dtype=dtype, generator=rng, requires_grad=True)
+    w_cpu = torch.randn(32, dtype=dtype, generator=rng, requires_grad=True)
+    b_cpu = torch.randn(32, dtype=dtype, generator=rng, requires_grad=True)
+    y_cpu = F.layer_norm(x_cpu, (32,), w_cpu, b_cpu, 1e-5)
+    y_cpu.sum().backward()
+
+    x_dev = x_cpu.detach().to(DEVICE).requires_grad_(True)
+    w_dev = w_cpu.detach().to(DEVICE).requires_grad_(True)
+    b_dev = b_cpu.detach().to(DEVICE).requires_grad_(True)
+    y_dev = F.layer_norm(x_dev, (32,), w_dev, b_dev, 1e-5)
+    y_dev.sum().backward()
+
+    assert x_dev.grad.dtype == dtype
+    assert w_dev.grad.dtype == dtype
+    assert b_dev.grad.dtype == dtype
+    torch.testing.assert_close(y_dev.detach().cpu(), y_cpu.detach(), rtol=2e-2, atol=2e-2)
+    torch.testing.assert_close(x_dev.grad.cpu(), x_cpu.grad, rtol=3e-2, atol=3e-2)
+    torch.testing.assert_close(w_dev.grad.cpu(), w_cpu.grad, rtol=3e-2, atol=3e-2)
+    torch.testing.assert_close(b_dev.grad.cpu(), b_cpu.grad, rtol=3e-2, atol=3e-2)

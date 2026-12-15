@@ -12268,9 +12268,15 @@ at::Tensor & NativeDropoutBackwardOutKernelCuda(const at::Tensor & grad_output, 
 
 ::std::tuple<at::Tensor,at::Tensor,at::Tensor> NativeLayerNormBackwardKernelCuda(const at::Tensor & grad_out, const at::Tensor & input, at::IntArrayRef normalized_shape, const at::Tensor & mean, const at::Tensor & rstd, const ::std::optional<at::Tensor> & weight, const ::std::optional<at::Tensor> & bias, ::std::array<bool,3> output_mask) {
 #if defined(USE_DCU)
-  // DTK boxing requires the activation and saved statistics to have the same dtype.
+  // DTK boxing requires the activation and affine parameters to share dtype.
+  // Keep same-dtype FP16/BF16 LayerNorm on the native boxing path (which already
+  // accepts FP32 saved statistics); only widen when affine parameters are FP32.
   const auto dtype = input.scalar_type();
-  if ((dtype == at::kHalf || dtype == at::kBFloat16) && grad_out.scalar_type() == dtype &&
+  const bool mixed_affine =
+      (weight.has_value() && weight->defined() && weight->scalar_type() == at::kFloat) ||
+      (bias.has_value() && bias->defined() && bias->scalar_type() == at::kFloat);
+  if (mixed_affine && (dtype == at::kHalf || dtype == at::kBFloat16) &&
+      grad_out.scalar_type() == dtype &&
       mean.scalar_type() == at::kFloat && rstd.scalar_type() == at::kFloat) {
     auto result = NativeLayerNormBackwardKernelCuda(grad_out.to(at::kFloat), input.to(at::kFloat),
         normalized_shape, mean, rstd, weight, bias, output_mask);

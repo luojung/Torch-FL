@@ -2342,9 +2342,15 @@ def gen_tuple_return(op, fn_type, ret_type, args, func=None):
     if op == "native_layer_norm_backward":
         contig_lines += (
             "#if defined(USE_DCU)\n"
-            "  // DTK boxing requires the activation and saved statistics to have the same dtype.\n"
+            "  // DTK boxing requires the activation and affine parameters to share dtype.\n"
+            "  // Keep same-dtype FP16/BF16 LayerNorm on the native boxing path (which already\n"
+            "  // accepts FP32 saved statistics); only widen when affine parameters are FP32.\n"
             "  const auto dtype = input.scalar_type();\n"
-            "  if ((dtype == at::kHalf || dtype == at::kBFloat16) && grad_out.scalar_type() == dtype &&\n"
+            "  const bool mixed_affine =\n"
+            "      (weight.has_value() && weight->defined() && weight->scalar_type() == at::kFloat) ||\n"
+            "      (bias.has_value() && bias->defined() && bias->scalar_type() == at::kFloat);\n"
+            "  if (mixed_affine && (dtype == at::kHalf || dtype == at::kBFloat16) &&\n"
+            "      grad_out.scalar_type() == dtype &&\n"
             "      mean.scalar_type() == at::kFloat && rstd.scalar_type() == at::kFloat) {\n"
             f"    auto result = {kn}(grad_out.to(at::kFloat), input.to(at::kFloat),\n"
             "        normalized_shape, mean, rstd, weight, bias, output_mask);\n"
