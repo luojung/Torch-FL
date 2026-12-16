@@ -1054,9 +1054,8 @@ def discover_flaggems_ops(codegen_ops, funcs):
             qualname = _normalize_flaggems_qualname(fn)
             result[op] = (qualname, "like_factory", positional)
             continue
-        # Random in-place: whitelisted inplace op with a trailing Generator? arg.
-        # The RandomInplace caller drops the generator positional and injects a
-        # CUDA generator by name; only self + scalar positionals are passed.
+        # Random in-place: whitelisted op with a separate Generator? argument.
+        # Keep the tensor and scalar positionals apart from the Python keyword.
         if cat == "inplace" and op in _FLAGGEMS_RANDOM_INPLACE:
             all_pairs = [(str(a.type), a.name) for a in aten_args]
             positional = [(t, n) for t, n in all_pairs if t != "Generator?"]
@@ -1515,9 +1514,8 @@ def gen_flaggems_python_kernel(
         return finish(body)
 
     if category == "random_inplace":
-        # Random in-place: pass self + scalar params (generator dropped); the
-        # caller injects a CUDA generator by name. gems writes into self and
-        # returns it; copy_ the result back to self for the aten alias contract.
+        # FlagGems writes into self and returns it. Preserve the ATen alias
+        # contract when adapting the result of either call.
         positional = kwargs or []
         pos_names = [n for _t, n in positional]
         self_name = pos_names[0]
@@ -1528,7 +1526,20 @@ def gen_flaggems_python_kernel(
             [(n, n) for n in pos_names],
         )
         body = f"  auto result = {call};\n  {self_name}.copy_(result);{ret_line}"
-        return finish(body)
+        prelude = ""
+        if op == "uniform_":
+            # The Hygon RNG bridge honors the explicit keyword. The typed source
+            # slot has no generator argument in its ABI, so bypass it here.
+            prelude = (
+                "#if defined(USE_DCU)\n"
+                "  if (generator.has_value() && generator->defined()) {\n"
+                f'    auto result = CallPythonOp_RandomInplace("{gems_func}", {pos_init}, generator);\n'
+                f"    {self_name}.copy_(result);\n"
+                f"    return {self_name};\n"
+                "  }\n"
+                "#endif\n"
+            )
+        return finish(body, prelude)
 
     if category == "rng_dropgen":
         # RNG functional with the aten Generator? dropped: pass the remaining

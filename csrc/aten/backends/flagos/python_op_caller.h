@@ -5,6 +5,7 @@
 
 #pragma once
 
+#include <ATen/core/Generator.h>
 #include <ATen/core/Tensor.h>
 #include <ATen/core/List.h>
 #include <c10/core/Scalar.h>
@@ -152,18 +153,11 @@ at::Tensor CallPythonOp_LikeFactory(const char* func_name,
                                     std::optional<at::ScalarType> dtype,
                                     std::optional<at::Device> device = std::nullopt);
 
-// Random in-place caller (uniform_/exponential_/bernoulli_.float). `args` are
-// the aten positionals with the trailing `Generator?` arg dropped (self, plus
-// scalar params like from/to/lambd/p). We call gems with generator=None; gems'
-// philox_backend_seed_offset then reads torch_device_fn.default_generators
-// (the per-device CUDA generators the compat shim installs -- see
-// torch_fl/accelerator/cuda/_cuda_compat.py), the SAME source the generator-less
-// rng ops (rand/randn/multinomial/...) use. We do NOT inject an explicit
-// generator object here: that raced with triton's first-compile of
-// exponential_/uniform_ on a cold kernel cache ("Unable to cast <int> to '?'"),
-// and keeping generator=None routes all rng ops through one seedable source.
+// The positional arguments are the tensor and scalar parameters. A supplied
+// generator is forwarded as a keyword to a FlagGems RNG bridge that supports it.
 at::Tensor CallPythonOp_RandomInplace(const char* func_name,
-                                      const std::vector<c10::IValue>& args);
+                                     const std::vector<c10::IValue>& args,
+                                     const std::optional<at::Generator>& generator = std::nullopt);
 
 // Fetch the vendor compat shim's per-device CUDA generator for CUDA-compatible
 // kernels. The returned handle is cached while manual_seed mutates it in place.

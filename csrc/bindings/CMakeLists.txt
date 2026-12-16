@@ -31,6 +31,8 @@ if(FLAGOS_ACCELERATOR STREQUAL "bpu")
   # binding has to be gated on the same switch or every non-BPU build fails to
   # link with `symbol not found in flat namespace '_Borrow'`.
   target_compile_definitions(${LIBRARY_NAME} PRIVATE USE_BPU=1)
+elseif(FLAGOS_ACCELERATOR STREQUAL "dcu")
+  target_compile_definitions(${LIBRARY_NAME} PRIVATE USE_DCU=1)
 elseif(FLAGOS_ACCELERATOR STREQUAL "metax")
   # maca torch headers are gated on USE_MACA (see csrc/CMakeLists.txt).
   target_compile_definitions(${LIBRARY_NAME} PRIVATE USE_MACA=1)
