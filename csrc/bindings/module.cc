@@ -24,6 +24,8 @@
 #include <torch/csrc/autograd/generated/variable_factories.h>
 
 #include <memory>
+#include <limits>
+#include <mutex>
 #include <flagos.h>
 
 #ifdef USE_MUSA
@@ -252,6 +254,37 @@ static PyObject* _reserveRngSeed(PyObject* self, PyObject* args) {
   return PyLong_FromUnsignedLongLong(seed);
   END_HANDLE_TH_ERRORS
 }
+
+#ifdef USE_DCU
+static PyObject* _reserveCudaPhilox(PyObject* self, PyObject* args) {
+  HANDLE_TH_ERRORS
+  PyObject* generator_obj;
+  unsigned long long increment;
+  if (!PyArg_ParseTuple(args, "OK", &generator_obj, &increment)) {
+    return nullptr;
+  }
+  TORCH_CHECK(THPGenerator_Check(generator_obj), "Expected a torch.Generator");
+  auto generator = THPGenerator_Unwrap(generator_obj);
+  TORCH_CHECK(generator.device().is_cuda(), "Expected a CUDA generator, but found ", generator.device());
+  TORCH_CHECK(increment % 4 == 0, "Philox increment must be a multiple of four");
+
+  // Reserve the caller's offset atomically with respect to native draws that
+  // use the same generator while Python's GIL is released.
+  uint64_t seed;
+  uint64_t offset;
+  {
+    std::lock_guard<std::mutex> lock(generator.mutex());
+    seed = generator.current_seed();
+    offset = generator.get_offset();
+    TORCH_CHECK(increment <= std::numeric_limits<uint64_t>::max() - offset,
+                "Philox offset overflow");
+    generator.set_offset(offset + increment);
+  }
+  return Py_BuildValue("(KK)", static_cast<unsigned long long>(seed),
+                       static_cast<unsigned long long>(offset));
+  END_HANDLE_TH_ERRORS
+}
+#endif
 
 static PyObject* _getMusaDeviceProperties(PyObject* self, PyObject* arg) {
   HANDLE_TH_ERRORS
@@ -797,6 +830,9 @@ static PyMethodDef methods[] = {
     {"_init", _initExtension, METH_NOARGS, nullptr},
     {"_get_default_generator", _getDefaultGenerator, METH_O, nullptr},
     {"_reserve_rng_seed", _reserveRngSeed, METH_VARARGS, nullptr},
+#ifdef USE_DCU
+    {"_reserve_cuda_philox", _reserveCudaPhilox, METH_VARARGS, nullptr},
+#endif
 #ifdef FLAGOS_NATIVE_NVIDIA_STREAM
     {"_get_nvidia_current_raw_stream", _getNativeCurrentRawStream, METH_O, nullptr},
     {"_get_nvidia_default_raw_stream", _getNativeDefaultRawStream, METH_O, nullptr},

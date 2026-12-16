@@ -40,16 +40,20 @@ _PHILOX_REBIND = None
 
 
 def patch_philox(accelerator: str, flagos) -> None:
-    """Route MUSA/Cambricon FlagGems RNG reservations through the flagos generator.
+    """Route FlagGems RNG reservations through the selected device generator.
 
     Native muRAND/mudnn kernels and this bridge both consume one 64-bit seed per
     stochastic operation from the selected PrivateUse1 generator. FlagGems then
     starts its per-operation Philox stream at offset zero. This keeps
     manual_seed/get_rng_state/set_rng_state and mixed native/FlagGems call order
     deterministic without maintaining a second CUDA-style generator state.
+
+    Hygon keeps the CUDA-shaped default stream. For explicit generators it
+    either reserves a per-op seed from a flagos generator or advances the
+    explicit CUDA generator's Philox offset under the native generator lock.
     """
     if (
-        accelerator not in ("mthreads", "tsingmicro", "cambricon")
+        accelerator not in ("hygon", "mthreads", "tsingmicro", "cambricon")
         or not runtime.routes_to_flaggems()
     ):
         return
@@ -89,27 +93,34 @@ def patch_philox(accelerator: str, flagos) -> None:
         _rebind = _philox_rebind
 
         def _patched(increment, generator=None):
+            offset = 0
             if generator is None:
+                if accelerator == "hygon":
+                    return _orig(increment)
                 device = random_utils.torch_device_fn.current_device()
                 seed = flagos._C._reserve_rng_seed(device)
             else:
                 generator_device = getattr(generator, "device", None)
-                if getattr(generator_device, "type", None) not in (
-                    "flagos",
-                    "privateuseone",
-                ):
+                device_type = getattr(generator_device, "type", None)
+                if accelerator == "hygon" and device_type == "cuda":
+                    increment = (increment + 3) // 4 * 4
+                    seed, offset = flagos._C._reserve_cuda_philox(generator, increment)
+                elif device_type in ("flagos", "privateuseone"):
+                    device = generator_device.index
+                    if device is None:
+                        device = random_utils.torch_device_fn.current_device()
+                    seed = flagos._C._reserve_rng_seed(device, generator)
+                else:
                     return _orig(increment, generator=generator)
-                device = generator_device.index
-                if device is None:
-                    device = random_utils.torch_device_fn.current_device()
-                seed = flagos._C._reserve_rng_seed(device, generator)
 
             # FlagGems obtains CUDA generator seeds through an int64 state tensor.
             # Preserve those signed bit semantics when the reserved uint64 has its
             # high bit set.
             if seed >= 1 << 63:
                 seed -= 1 << 64
-            return seed, 0
+            if offset >= 1 << 63:
+                offset -= 1 << 64
+            return seed, offset
 
         # Bind the canonical module first. The sweep below is best-effort; every
         # module it fails to reach still falls back to this one through

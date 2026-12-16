@@ -795,18 +795,29 @@ at::Tensor CallPythonOp_LikeFactory(const char* func_name,
 }
 
 at::Tensor CallPythonOp_RandomInplace(const char* func_name,
-                                      const std::vector<c10::IValue>& args) {
+                                     const std::vector<c10::IValue>& args,
+                                     const std::optional<at::Generator>& generator) {
   const CallScope call;
   auto& cache = GetCache();
   cache.EnsureInitialized();
   const c10::OptionalDeviceGuard device_guard(DeviceOfArgs(args));
+  if (generator.has_value()) {
+    const auto self = args.front().toTensor();
+    const auto generator_device = generator->device();
+    TORCH_CHECK(generator_device.is_cuda() || generator_device.is_privateuseone(),
+                "Expected a CUDA or flagos generator, but found ", generator_device);
+    TORCH_CHECK(!generator_device.has_index() || generator_device.index() == self.get_device(),
+                "Expected a generator for device index ", self.get_device(),
+                ", but found ", generator_device);
+    if (self.numel() == 0) return self;
+  }
   py::gil_scoped_acquire gil;
   auto func = cache.GetFunc(func_name);
   py::tuple py_args = BuildPyArgs(args, func_name);
-  // generator=None: gems reads its seed+offset from the per-device CUDA
-  // generators the compat shim installs as torch.cuda.default_generators (same
-  // path as rand/randn/multinomial). Passing an explicit generator object here
-  // raced with triton's cold-cache first-compile.
+  if (generator.has_value()) {
+    return PythonToTensor(func(*py_args, "generator"_a = py::cast(*generator)));
+  }
+  // Let FlagGems select its per-device default stream for implicit draws.
   py::object result = func(*py_args);
   return PythonToTensor(result);
 }
