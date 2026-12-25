@@ -184,11 +184,9 @@ EXPECTED_FLAGGEMS_ROUTES: dict[str, int] = {
     # pow.Tensor_Scalar, uniform_ and where.self use the native Ascend paths;
     # eye and eye.m now have FlagGems routes. Counted from the shipped conf.
     "ascend": 215,
-    # 471: 462 + 9 Tier-A ops verified on BW1101 (gfx938, 2026-12-24 Stage-2
-    # 5-track acceptance): mse_loss, native_batch_norm,
-    # _native_batch_norm_legit_no_training, _fused_rms_norm_backward,
-    # silu_backward, nansum, mean, hardtanh, hardswish.
-    "dcu": 471,
+    # 473: 471 + 2 E2E-clean Tier-B1 ops verified on BW1101 (gfx938, 2026-12-24
+    # Stage-2 5-track acceptance): div.Tensor, _fused_rms_norm.
+    "dcu": 473,
     # Isolated full-model precision checks restore SiLU to FlagGems.
     "gcu": 250,
     # The iluvatar lane's landing: the conf routes 583 ops to FlagGems, thirteen
@@ -261,10 +259,9 @@ EXPECTED_FLAGGEMS_ROUTES: dict[str, int] = {
     # ``SEEDED_DRAWOPS`` routes (583 - 2 on metax, and the same - 2 on DCU's 453:
     # the seeded ops reach FlagGems in the day-0 tables of every platform).
     "metax_boxing": 581,
-    # 460: 451 + 9 Tier-A ops verified on BW1101 (gfx938, 2026-12-24 Stage-2
-    # 5-track acceptance); boxing retains ATen view semantics and pairs Flash
-    # forward/backward.
-    "dcu_boxing": 460,
+    # 462: 460 + 2 E2E-clean Tier-B1 ops (div.Tensor, _fused_rms_norm);
+    # boxing retains ATen view semantics and pairs Flash forward/backward.
+    "dcu_boxing": 462,
     # TsingMicro's conf is the other hand-maintained one: 81 routes, of which 65
     # are the plain `flaggems` key, 2 spell it `flagos_python` (a log name this
     # conf uses as a route value) and 14 are metadata-view routes on the vendor.
