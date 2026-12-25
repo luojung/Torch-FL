@@ -80,12 +80,28 @@ int main() {
   CopyIfDifferent(a, b);
   assert(at::equal(a, b));
 
-  // 4. Same data_ptr, different strides (transposed view on square matrix): must copy
+  // 4. Same data_ptr, different strides (transposed view on square matrix):
+  //    must NOT short-circuit; delegates to copy_ (which detects partial overlap).
   auto sq = at::arange(16, at::kFloat).reshape({4, 4});
   auto sq_t = sq.transpose(0, 1);
-  auto expected = sq_t.clone();
-  CopyIfDifferent(sq, sq_t);
-  assert(at::equal(sq, expected));
+  bool caught_overlap = false;
+  try {
+    CopyIfDifferent(sq, sq_t);
+  } catch (const c10::Error&) {
+    caught_overlap = true;
+  }
+  assert(caught_overlap);
+
+  // 5. Distinct storage with non-contiguous src: must copy accurately.
+  auto dst_t = at::zeros({4, 4}, at::kFloat);
+  CopyIfDifferent(dst_t, sq_t);
+  assert(at::equal(dst_t, sq_t));
+
+  // 6. Empty tensors with matching metadata: safe no-op.
+  auto empty_a = at::empty({0, 4}, at::kFloat);
+  auto empty_b = at::empty({0, 4}, at::kFloat);
+  CopyIfDifferent(empty_a, empty_b);
+  assert(empty_a.numel() == 0);
 
   std::cout << "OK\n";
   return 0;
