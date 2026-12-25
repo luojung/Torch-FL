@@ -87,7 +87,7 @@ at::Tensor PrivComputeLinearCombinationKernelPython(const at::Tensor & input, co
 static TypedSourceSlot PrivComputeLinearCombinationOutFnSource("aten::_compute_linear_combination.out", "flag_gems._compute_linear_combination_out", "402faf0317c65e6c3f6acaa12e98f47adc7d6aa6fbbc316c9142f2e9f3892f8d", "{\"abi\": \"402faf0317c65e6c3f6acaa12e98f47adc7d6aa6fbbc316c9142f2e9f3892f8d\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems._compute_linear_combination_out\", \"op\": \"aten::_compute_linear_combination.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & PrivComputeLinearCombinationOutKernelPython(const at::Tensor & input, const at::Tensor & coefficients, at::Tensor & out) {
   auto result = PrivComputeLinearCombinationOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems._compute_linear_combination_out", {input, coefficients}); }, static_cast<const at::Tensor&>(input), static_cast<const at::Tensor&>(coefficients));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -529,7 +529,7 @@ at::Tensor AbsKernelPython(const at::Tensor & self) {
 static TypedSourceSlot AbsInplaceFnSource("aten::abs_", "flag_gems.abs_", "01a25ba155f1168ddcf69a09ad9bac937db98577e977ceaaba503fe00764d739", "{\"abi\": \"01a25ba155f1168ddcf69a09ad9bac937db98577e977ceaaba503fe00764d739\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.abs_\", \"op\": \"aten::abs_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AbsInplaceKernelPython(at::Tensor & self) {
   auto result = AbsInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.abs_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -543,7 +543,7 @@ at::Tensor AcosKernelPython(const at::Tensor & self) {
 static TypedSourceSlot AcosInplaceFnSource("aten::acos_", "flag_gems.acos_", "ff78efde730050fdf474f7a68cff4cd1564a0cfe5a332bd46146b5fe5f1b827b", "{\"abi\": \"ff78efde730050fdf474f7a68cff4cd1564a0cfe5a332bd46146b5fe5f1b827b\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.acos_\", \"op\": \"aten::acos_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AcosInplaceKernelPython(at::Tensor & self) {
   auto result = AcosInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.acos_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -557,7 +557,7 @@ at::Tensor AcoshKernelPython(const at::Tensor & self) {
 static TypedSourceSlot AcoshInplaceFnSource("aten::acosh_", "flag_gems.acosh_", "3417ddf1705edf94338002b36f8345041927f62ed580d0aead9c06e9d1c7e648", "{\"abi\": \"3417ddf1705edf94338002b36f8345041927f62ed580d0aead9c06e9d1c7e648\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.acosh_\", \"op\": \"aten::acosh_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AcoshInplaceKernelPython(at::Tensor & self) {
   auto result = AcoshInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.acosh_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -611,7 +611,7 @@ at::Tensor AddTensorKernelPython(const at::Tensor & self, const at::Tensor & oth
 static TypedSourceSlot AddInplaceTensorFnSource("aten::add_.Tensor", "flag_gems.add_", "1b351573d35e2a3323b644364e80e318cbda91d54b694c8ac662239a73e6d0d7", "{\"abi\": \"1b351573d35e2a3323b644364e80e318cbda91d54b694c8ac662239a73e6d0d7\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"alpha\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.add_\", \"op\": \"aten::add_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other, const at::Scalar & alpha) {
   auto result = AddInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.add_", {self, other}, {PyKwarg{"alpha", alpha}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -625,7 +625,7 @@ at::Tensor AddbmmKernelPython(const at::Tensor & self, const at::Tensor & batch1
 static TypedSourceSlot AddbmmInplaceFnSource("aten::addbmm_", "flag_gems.addbmm_", "80d0f8b50bc3a6d35447078a3981c67800dbd8696e16a58b9959c84574d9f0ff", "{\"abi\": \"80d0f8b50bc3a6d35447078a3981c67800dbd8696e16a58b9959c84574d9f0ff\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.addbmm_\", \"op\": \"aten::addbmm_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddbmmInplaceKernelPython(at::Tensor & self, const at::Tensor & batch1, const at::Tensor & batch2, const at::Scalar & beta, const at::Scalar & alpha) {
   auto result = AddbmmInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.addbmm_", {self, batch1, batch2, beta, alpha}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(batch1), static_cast<const at::Tensor&>(batch2), static_cast<const at::Scalar&>(beta), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -645,7 +645,7 @@ at::Tensor & AddcdivOutKernelPython(const at::Tensor & self, const at::Tensor & 
 static TypedSourceSlot AddcdivInplaceFnSource("aten::addcdiv_", "flag_gems.addcdiv_", "ff269bb08b46fcf26c903d06d17c27f9a1e4988f6c4d24c8ea757d0c13d29de9", "{\"abi\": \"ff269bb08b46fcf26c903d06d17c27f9a1e4988f6c4d24c8ea757d0c13d29de9\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.addcdiv_\", \"op\": \"aten::addcdiv_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddcdivInplaceKernelPython(at::Tensor & self, const at::Tensor & tensor1, const at::Tensor & tensor2, const at::Scalar & value) {
   auto result = AddcdivInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.addcdiv_", {self, tensor1, tensor2, value}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(tensor1), static_cast<const at::Tensor&>(tensor2), static_cast<const at::Scalar&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -665,7 +665,7 @@ at::Tensor & AddcmulOutKernelPython(const at::Tensor & self, const at::Tensor & 
 static TypedSourceSlot AddcmulInplaceFnSource("aten::addcmul_", "flag_gems.addcmul_", "32fac01827218a16ae308021c4b1503deff6f4f7ebed9801efd69f09939dc5f7", "{\"abi\": \"32fac01827218a16ae308021c4b1503deff6f4f7ebed9801efd69f09939dc5f7\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"value\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.addcmul_\", \"op\": \"aten::addcmul_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddcmulInplaceKernelPython(at::Tensor & self, const at::Tensor & tensor1, const at::Tensor & tensor2, const at::Scalar & value) {
   auto result = AddcmulInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.addcmul_", {self, tensor1, tensor2}, {PyKwarg{"value", value}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(tensor1), static_cast<const at::Tensor&>(tensor2), static_cast<const at::Scalar&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -692,14 +692,14 @@ at::Tensor & AddmmDtypeOutKernelPython(const at::Tensor & self, const at::Tensor
 static TypedSourceSlot AddmmOutFnSource("aten::addmm.out", "flag_gems.addmm_out", "b9ea5f42a92b62393d110b7a0da433283115509893cbd2968b7c622fc85397e9", "{\"abi\": \"b9ea5f42a92b62393d110b7a0da433283115509893cbd2968b7c622fc85397e9\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"beta\", \"type\": \"at::Scalar\"}, {\"keyword\": \"alpha\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.addmm_out\", \"op\": \"aten::addmm.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddmmOutKernelPython(const at::Tensor & self, const at::Tensor & mat1, const at::Tensor & mat2, const at::Scalar & beta, const at::Scalar & alpha, at::Tensor & out) {
   auto result = AddmmOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.addmm_out", {self, mat1, mat2}, {PyKwarg{"beta", beta}, PyKwarg{"alpha", alpha}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(mat1), static_cast<const at::Tensor&>(mat2), static_cast<const at::Scalar&>(beta), static_cast<const at::Scalar&>(alpha));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot AddmmInplaceFnSource("aten::addmm_", "flag_gems.addmm_", "e476686637b2c906ec770343f749569f5f617d894fd26f7600e3ae6086115fb7", "{\"abi\": \"e476686637b2c906ec770343f749569f5f617d894fd26f7600e3ae6086115fb7\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"beta\", \"type\": \"at::Scalar\"}, {\"keyword\": \"alpha\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.addmm_\", \"op\": \"aten::addmm_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddmmInplaceKernelPython(at::Tensor & self, const at::Tensor & mat1, const at::Tensor & mat2, const at::Scalar & beta, const at::Scalar & alpha) {
   auto result = AddmmInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.addmm_", {self, mat1, mat2}, {PyKwarg{"beta", beta}, PyKwarg{"alpha", alpha}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(mat1), static_cast<const at::Tensor&>(mat2), static_cast<const at::Scalar&>(beta), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -713,14 +713,14 @@ at::Tensor AddmvKernelPython(const at::Tensor & self, const at::Tensor & mat, co
 static TypedSourceSlot AddmvOutFnSource("aten::addmv.out", "flag_gems.addmv_out", "1d177680a5ccb6776e603792482fdd776697c3363c780937868c79b38ea50302", "{\"abi\": \"1d177680a5ccb6776e603792482fdd776697c3363c780937868c79b38ea50302\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"beta\", \"type\": \"at::Scalar\"}, {\"keyword\": \"alpha\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.addmv_out\", \"op\": \"aten::addmv.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddmvOutKernelPython(const at::Tensor & self, const at::Tensor & mat, const at::Tensor & vec, const at::Scalar & beta, const at::Scalar & alpha, at::Tensor & out) {
   auto result = AddmvOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.addmv_out", {self, mat, vec}, {PyKwarg{"beta", beta}, PyKwarg{"alpha", alpha}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(mat), static_cast<const at::Tensor&>(vec), static_cast<const at::Scalar&>(beta), static_cast<const at::Scalar&>(alpha));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot AddmvInplaceFnSource("aten::addmv_", "flag_gems.addmv_", "0158dc4a89bad2fb50956d21fabadf03fa417111d70e888ce77956aee294bc62", "{\"abi\": \"0158dc4a89bad2fb50956d21fabadf03fa417111d70e888ce77956aee294bc62\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"beta\", \"type\": \"at::Scalar\"}, {\"keyword\": \"alpha\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.addmv_\", \"op\": \"aten::addmv_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddmvInplaceKernelPython(at::Tensor & self, const at::Tensor & mat, const at::Tensor & vec, const at::Scalar & beta, const at::Scalar & alpha) {
   auto result = AddmvInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.addmv_", {self, mat, vec}, {PyKwarg{"beta", beta}, PyKwarg{"alpha", alpha}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(mat), static_cast<const at::Tensor&>(vec), static_cast<const at::Scalar&>(beta), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -734,7 +734,7 @@ at::Tensor AddrKernelPython(const at::Tensor & self, const at::Tensor & vec1, co
 static TypedSourceSlot AddrInplaceFnSource("aten::addr_", "flag_gems.addr_", "fadaa8c8f96adb4a51904e37b2582e9ebead4ce23d75afdeaff17e8aa569e073", "{\"abi\": \"fadaa8c8f96adb4a51904e37b2582e9ebead4ce23d75afdeaff17e8aa569e073\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"beta\", \"type\": \"at::Scalar\"}, {\"keyword\": \"alpha\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.addr_\", \"op\": \"aten::addr_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AddrInplaceKernelPython(at::Tensor & self, const at::Tensor & vec1, const at::Tensor & vec2, const at::Scalar & beta, const at::Scalar & alpha) {
   auto result = AddrInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.addr_", {self, vec1, vec2}, {PyKwarg{"beta", beta}, PyKwarg{"alpha", alpha}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(vec1), static_cast<const at::Tensor&>(vec2), static_cast<const at::Scalar&>(beta), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -883,7 +883,7 @@ at::Tensor AsinKernelPython(const at::Tensor & self) {
 static TypedSourceSlot AsinInplaceFnSource("aten::asin_", "flag_gems.asin_", "28eef5521ee55950cda8dfcf03b33085ccfc7d4def1e28f65b56f98b5fb3e2a6", "{\"abi\": \"28eef5521ee55950cda8dfcf03b33085ccfc7d4def1e28f65b56f98b5fb3e2a6\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.asin_\", \"op\": \"aten::asin_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AsinInplaceKernelPython(at::Tensor & self) {
   auto result = AsinInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.asin_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -903,7 +903,7 @@ at::Tensor & AsinhOutKernelPython(const at::Tensor & self, at::Tensor & out) {
 static TypedSourceSlot AsinhInplaceFnSource("aten::asinh_", "flag_gems.asinh_", "1ecb6d398707f04b5e5cb8ff2eb7dfbbd9ab88f4383795ccd4bd28a3a2f11edf", "{\"abi\": \"1ecb6d398707f04b5e5cb8ff2eb7dfbbd9ab88f4383795ccd4bd28a3a2f11edf\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.asinh_\", \"op\": \"aten::asinh_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AsinhInplaceKernelPython(at::Tensor & self) {
   auto result = AsinhInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.asinh_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -930,14 +930,14 @@ at::Tensor & Atan2OutKernelPython(const at::Tensor & self, const at::Tensor & ot
 static TypedSourceSlot Atan2InplaceFnSource("aten::atan2_", "flag_gems.atan2_", "987039ba370f2068726206c256ffd64c38a239fae944f43a1aacfd3d8969c92a", "{\"abi\": \"987039ba370f2068726206c256ffd64c38a239fae944f43a1aacfd3d8969c92a\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.atan2_\", \"op\": \"aten::atan2_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & Atan2InplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = Atan2InplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.atan2_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot AtanInplaceFnSource("aten::atan_", "flag_gems.atan_", "5c76be47957a7b87905d6b73f81efeab9f6a4d620be7cbe7e7e89d1f6af0130f", "{\"abi\": \"5c76be47957a7b87905d6b73f81efeab9f6a4d620be7cbe7e7e89d1f6af0130f\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.atan_\", \"op\": \"aten::atan_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AtanInplaceKernelPython(at::Tensor & self) {
   auto result = AtanInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.atan_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -951,7 +951,7 @@ at::Tensor AtanhKernelPython(const at::Tensor & self) {
 static TypedSourceSlot AtanhInplaceFnSource("aten::atanh_", "flag_gems.atanh_", "e1b3a0070e049d26553f64a7bacf68f12443fe908bd0ac60620de577e5efb42d", "{\"abi\": \"e1b3a0070e049d26553f64a7bacf68f12443fe908bd0ac60620de577e5efb42d\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.atanh_\", \"op\": \"aten::atanh_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & AtanhInplaceKernelPython(at::Tensor & self) {
   auto result = AtanhInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.atanh_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -999,14 +999,14 @@ at::Tensor & BaddbmmOutKernelPython(const at::Tensor & self, const at::Tensor & 
 static TypedSourceSlot BaddbmmInplaceFnSource("aten::baddbmm_", "flag_gems.baddbmm_", "6ddc514cd9a5af514a0da4783f174ea31bd209cdf1190fa374b78e19bf2e65b4", "{\"abi\": \"6ddc514cd9a5af514a0da4783f174ea31bd209cdf1190fa374b78e19bf2e65b4\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"beta\", \"type\": \"at::Scalar\"}, {\"keyword\": \"alpha\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.baddbmm_\", \"op\": \"aten::baddbmm_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BaddbmmInplaceKernelPython(at::Tensor & self, const at::Tensor & batch1, const at::Tensor & batch2, const at::Scalar & beta, const at::Scalar & alpha) {
   auto result = BaddbmmInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.baddbmm_", {self, batch1, batch2}, {PyKwarg{"beta", beta}, PyKwarg{"alpha", alpha}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(batch1), static_cast<const at::Tensor&>(batch2), static_cast<const at::Scalar&>(beta), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot BernoulliInplaceFloatFnSource("aten::bernoulli_.float", "flag_gems.bernoulli_", "f6ab584af159951e75b61e08f7c6234d33c61cf514df07d3d78bdc57656477ec", "{\"abi\": \"f6ab584af159951e75b61e08f7c6234d33c61cf514df07d3d78bdc57656477ec\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"double\"}], \"host\": \"flag_gems.bernoulli_\", \"op\": \"aten::bernoulli_.float\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BernoulliInplaceFloatKernelPython(at::Tensor & self, double p, ::std::optional<at::Generator> generator) {
   auto result = BernoulliInplaceFloatFnSource.Call<at::Tensor>([&]() { return CallPythonOp_RandomInplace("flag_gems.bernoulli_", {self, p}); }, static_cast<const at::Tensor&>(self), static_cast<const double&>(p));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1068,14 +1068,14 @@ at::Tensor BitwiseAndTensorKernelPython(const at::Tensor & self, const at::Tenso
 static TypedSourceSlot BitwiseAndInplaceScalarFnSource("aten::bitwise_and_.Scalar", "flag_gems.bitwise_and_scalar_", "7fc6b3037e52398ed485737ff5dcc84936118c1ae41a3fdb51da1dd56ec3532c", "{\"abi\": \"7fc6b3037e52398ed485737ff5dcc84936118c1ae41a3fdb51da1dd56ec3532c\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.bitwise_and_scalar_\", \"op\": \"aten::bitwise_and_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BitwiseAndInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = BitwiseAndInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.bitwise_and_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot BitwiseAndInplaceTensorFnSource("aten::bitwise_and_.Tensor", "flag_gems.bitwise_and_tensor_", "792f7c216d9e46d9512ccb59d72f0bf7998628f69c3a63189aae511ad96b7b8f", "{\"abi\": \"792f7c216d9e46d9512ccb59d72f0bf7998628f69c3a63189aae511ad96b7b8f\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.bitwise_and_tensor_\", \"op\": \"aten::bitwise_and_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BitwiseAndInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = BitwiseAndInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.bitwise_and_tensor_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1089,7 +1089,7 @@ at::Tensor BitwiseNotKernelPython(const at::Tensor & self) {
 static TypedSourceSlot BitwiseNotInplaceFnSource("aten::bitwise_not_", "flag_gems.bitwise_not_", "98bc2c141cdaf47956d342d0bd440f152ff91e3955519138076bf2297791d164", "{\"abi\": \"98bc2c141cdaf47956d342d0bd440f152ff91e3955519138076bf2297791d164\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.bitwise_not_\", \"op\": \"aten::bitwise_not_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BitwiseNotInplaceKernelPython(at::Tensor & self) {
   auto result = BitwiseNotInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.bitwise_not_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1117,14 +1117,14 @@ at::Tensor BitwiseOrTensorKernelPython(const at::Tensor & self, const at::Tensor
 static TypedSourceSlot BitwiseOrInplaceScalarFnSource("aten::bitwise_or_.Scalar", "flag_gems.bitwise_or_scalar_", "5a55a996d62734047123de258b761a4aa39dcd375fe3413e02098593bf58283c", "{\"abi\": \"5a55a996d62734047123de258b761a4aa39dcd375fe3413e02098593bf58283c\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.bitwise_or_scalar_\", \"op\": \"aten::bitwise_or_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BitwiseOrInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = BitwiseOrInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.bitwise_or_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot BitwiseOrInplaceTensorFnSource("aten::bitwise_or_.Tensor", "flag_gems.bitwise_or_tensor_", "486fdee412810cb5acd954f1be6ab20c720bac50bfb1e5e434a676481c8aa4f3", "{\"abi\": \"486fdee412810cb5acd954f1be6ab20c720bac50bfb1e5e434a676481c8aa4f3\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.bitwise_or_tensor_\", \"op\": \"aten::bitwise_or_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BitwiseOrInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = BitwiseOrInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.bitwise_or_tensor_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1138,7 +1138,7 @@ at::Tensor BitwiseRightShiftTensorKernelPython(const at::Tensor & self, const at
 static TypedSourceSlot BitwiseRightShiftInplaceTensorFnSource("aten::bitwise_right_shift_.Tensor", "flag_gems.bitwise_right_shift_", "c316568090cf14084cca1119f78e1f790fd6726bb92dfd8e49b47c8ac181ae8c", "{\"abi\": \"c316568090cf14084cca1119f78e1f790fd6726bb92dfd8e49b47c8ac181ae8c\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.bitwise_right_shift_\", \"op\": \"aten::bitwise_right_shift_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BitwiseRightShiftInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = BitwiseRightShiftInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.bitwise_right_shift_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1166,14 +1166,14 @@ at::Tensor BitwiseXorTensorKernelPython(const at::Tensor & self, const at::Tenso
 static TypedSourceSlot BitwiseXorInplaceScalarFnSource("aten::bitwise_xor_.Scalar", "flag_gems.bitwise_xor_scalar_", "1e52a6b1b08d5630f621c84078333239a72802018d501da68acd1e27ff07d8ff", "{\"abi\": \"1e52a6b1b08d5630f621c84078333239a72802018d501da68acd1e27ff07d8ff\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.bitwise_xor_scalar_\", \"op\": \"aten::bitwise_xor_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BitwiseXorInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = BitwiseXorInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.bitwise_xor_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot BitwiseXorInplaceTensorFnSource("aten::bitwise_xor_.Tensor", "flag_gems.bitwise_xor_tensor_", "ac1893fd5920e0523592203f1f9cccba4c5b5577450cd054fc1693d2ed818611", "{\"abi\": \"ac1893fd5920e0523592203f1f9cccba4c5b5577450cd054fc1693d2ed818611\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.bitwise_xor_tensor_\", \"op\": \"aten::bitwise_xor_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & BitwiseXorInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = BitwiseXorInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.bitwise_xor_tensor_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1241,14 +1241,14 @@ at::Tensor CeilKernelPython(const at::Tensor & self) {
 static TypedSourceSlot CeilOutFnSource("aten::ceil.out", "flag_gems.ceil_out", "fbcbba197293d6330751b5a61a9390a509b9121d998b24845b30cbd12decd870", "{\"abi\": \"fbcbba197293d6330751b5a61a9390a509b9121d998b24845b30cbd12decd870\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.ceil_out\", \"op\": \"aten::ceil.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CeilOutKernelPython(const at::Tensor & self, at::Tensor & out) {
   auto result = CeilOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.ceil_out", {self}); }, static_cast<const at::Tensor&>(self));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot CeilInplaceFnSource("aten::ceil_", "flag_gems.ceil_", "dc0aac31131fd5655425539481eea15da7d1c8db9a2f75ca90ee3115781fae28", "{\"abi\": \"dc0aac31131fd5655425539481eea15da7d1c8db9a2f75ca90ee3115781fae28\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.ceil_\", \"op\": \"aten::ceil_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CeilInplaceKernelPython(at::Tensor & self) {
   auto result = CeilInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.ceil_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1262,7 +1262,7 @@ at::Tensor CeluKernelPython(const at::Tensor & self, const at::Scalar & alpha) {
 static TypedSourceSlot CeluInplaceFnSource("aten::celu_", "flag_gems.celu_", "6a4a858c98aaa0f1dd2eda4dc722ab4860618a0bf52ef4645f6fb47b52c01f94", "{\"abi\": \"6a4a858c98aaa0f1dd2eda4dc722ab4860618a0bf52ef4645f6fb47b52c01f94\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.celu_\", \"op\": \"aten::celu_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CeluInplaceKernelPython(at::Tensor & self, const at::Scalar & alpha) {
   auto result = CeluInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.celu_", {self, alpha}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1310,14 +1310,14 @@ at::Tensor ClampTensorKernelPython(const at::Tensor & self, const ::std::optiona
 static TypedSourceSlot ClampInplaceFnSource("aten::clamp_", "flag_gems.clamp_", "5c8abf54290fa0dcde19fdcfe59c5af67c766560e0b38c97127e53efa6dc9bc8", "{\"abi\": \"5c8abf54290fa0dcde19fdcfe59c5af67c766560e0b38c97127e53efa6dc9bc8\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"::std::optional<at::Scalar>\"}, {\"keyword\": null, \"type\": \"::std::optional<at::Scalar>\"}], \"host\": \"flag_gems.clamp_\", \"op\": \"aten::clamp_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ClampInplaceKernelPython(at::Tensor & self, const ::std::optional<at::Scalar> & min, const ::std::optional<at::Scalar> & max) {
   auto result = ClampInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.clamp_", {self, min, max}); }, static_cast<const at::Tensor&>(self), static_cast<const ::std::optional<at::Scalar>&>(min), static_cast<const ::std::optional<at::Scalar>&>(max));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot ClampInplaceTensorFnSource("aten::clamp_.Tensor", "flag_gems.clamp_tensor_", "807ceb0cbdf5fff36def8ae8666df948fc33c013f39af9d374bb1af6803130f9", "{\"abi\": \"807ceb0cbdf5fff36def8ae8666df948fc33c013f39af9d374bb1af6803130f9\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"::std::optional<at::Tensor>\"}, {\"keyword\": null, \"type\": \"::std::optional<at::Tensor>\"}], \"host\": \"flag_gems.clamp_tensor_\", \"op\": \"aten::clamp_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ClampInplaceTensorKernelPython(at::Tensor & self, const ::std::optional<at::Tensor> & min, const ::std::optional<at::Tensor> & max) {
   auto result = ClampInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.clamp_tensor_", {self, min, max}); }, static_cast<const at::Tensor&>(self), static_cast<const ::std::optional<at::Tensor>&>(min), static_cast<const ::std::optional<at::Tensor>&>(max));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1331,7 +1331,7 @@ at::Tensor ClampMaxKernelPython(const at::Tensor & self, const at::Scalar & max)
 static TypedSourceSlot ClampMaxInplaceFnSource("aten::clamp_max_", "flag_gems.clamp_max_", "ebd32c129e8d80adfe5a483aa40ea3d0a6e492588ca64a9840727f6dc0cf49cf", "{\"abi\": \"ebd32c129e8d80adfe5a483aa40ea3d0a6e492588ca64a9840727f6dc0cf49cf\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.clamp_max_\", \"op\": \"aten::clamp_max_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ClampMaxInplaceKernelPython(at::Tensor & self, const at::Scalar & max) {
   auto result = ClampMaxInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.clamp_max_", {self, max}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(max));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1345,7 +1345,7 @@ at::Tensor ClampMinKernelPython(const at::Tensor & self, const at::Scalar & min)
 static TypedSourceSlot ClampMinInplaceFnSource("aten::clamp_min_", "flag_gems.clamp_min_", "2092eaad7bfa103f59bca50f7b2c823ac1aaf49fb987b4ab5ea5bbed67fb768d", "{\"abi\": \"2092eaad7bfa103f59bca50f7b2c823ac1aaf49fb987b4ab5ea5bbed67fb768d\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.clamp_min_\", \"op\": \"aten::clamp_min_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ClampMinInplaceKernelPython(at::Tensor & self, const at::Scalar & min) {
   auto result = ClampMinInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.clamp_min_", {self, min}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(min));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1359,7 +1359,7 @@ at::Tensor Col2imKernelPython(const at::Tensor & self, at::IntArrayRef output_si
 static TypedSourceSlot ConjPhysicalInplaceFnSource("aten::conj_physical_", "flag_gems.conj_physical_", "6a2e88612c2fb79cb9bf0e03c57df33f6bda5cd358e7d8201e50c1324957d8bb", "{\"abi\": \"6a2e88612c2fb79cb9bf0e03c57df33f6bda5cd358e7d8201e50c1324957d8bb\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.conj_physical_\", \"op\": \"aten::conj_physical_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ConjPhysicalInplaceKernelPython(at::Tensor & self) {
   auto result = ConjPhysicalInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.conj_physical_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1393,14 +1393,14 @@ at::Tensor & ConvolutionOverrideableOutKernelPython(const at::Tensor & input, co
 static TypedSourceSlot CopysignOutFnSource("aten::copysign.out", "flag_gems.copysign_out", "fe4f2aa6118091363f328c39064365ecca4d262c3e301e51385cacaf82884a5a", "{\"abi\": \"fe4f2aa6118091363f328c39064365ecca4d262c3e301e51385cacaf82884a5a\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.copysign_out\", \"op\": \"aten::copysign.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CopysignOutKernelPython(const at::Tensor & self, const at::Tensor & other, at::Tensor & out) {
   auto result = CopysignOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.copysign_out", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot CopysignInplaceTensorFnSource("aten::copysign_.Tensor", "flag_gems.copysign_", "e48a2a7afb93c428cde68f13301e5a02efad02cfe966e9407d9028df5315eded", "{\"abi\": \"e48a2a7afb93c428cde68f13301e5a02efad02cfe966e9407d9028df5315eded\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.copysign_\", \"op\": \"aten::copysign_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CopysignInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = CopysignInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.copysign_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1414,7 +1414,7 @@ at::Tensor CosKernelPython(const at::Tensor & self) {
 static TypedSourceSlot CosInplaceFnSource("aten::cos_", "flag_gems.cos_", "7faa43ed864a9dcf5df96566dfef1fb745416f85dc7c5b267e1f57e4f2003fe0", "{\"abi\": \"7faa43ed864a9dcf5df96566dfef1fb745416f85dc7c5b267e1f57e4f2003fe0\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.cos_\", \"op\": \"aten::cos_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CosInplaceKernelPython(at::Tensor & self) {
   auto result = CosInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.cos_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1434,7 +1434,7 @@ at::Tensor & CoshOutKernelPython(const at::Tensor & self, at::Tensor & out) {
 static TypedSourceSlot CoshInplaceFnSource("aten::cosh_", "flag_gems.cosh_", "68bf7504e03d5a10b15705d6c99f55824f3204cf0bb47829f026c676b1624120", "{\"abi\": \"68bf7504e03d5a10b15705d6c99f55824f3204cf0bb47829f026c676b1624120\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.cosh_\", \"op\": \"aten::cosh_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CoshInplaceKernelPython(at::Tensor & self) {
   auto result = CoshInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.cosh_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1494,7 +1494,7 @@ at::Tensor CumprodKernelPython(const at::Tensor & self, int64_t dim, ::std::opti
 static TypedSourceSlot CumprodInplaceFnSource("aten::cumprod_", "flag_gems.cumprod_", "b0fdee3d212b7c5ac06dfe85652edc4146e06bbc1bd65bbdd4563611de6708ca", "{\"abi\": \"b0fdee3d212b7c5ac06dfe85652edc4146e06bbc1bd65bbdd4563611de6708ca\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": \"dtype\", \"type\": \"::std::optional<at::ScalarType>\"}], \"host\": \"flag_gems.cumprod_\", \"op\": \"aten::cumprod_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CumprodInplaceKernelPython(at::Tensor & self, int64_t dim, ::std::optional<at::ScalarType> dtype) {
   auto result = CumprodInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.cumprod_", {self, dim}, {PyKwarg{"dtype", dtype.has_value() ? c10::IValue(static_cast<int64_t>(*dtype)) : c10::IValue(), /*is_dtype=*/true, /*is_none=*/!dtype.has_value()}}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const ::std::optional<at::ScalarType>&>(dtype));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1514,7 +1514,7 @@ at::Tensor & CumsumOutKernelPython(const at::Tensor & self, int64_t dim, ::std::
 static TypedSourceSlot CumsumInplaceFnSource("aten::cumsum_", "flag_gems.cumsum_", "b747fdbf74454a88d3a7db5d09e86236734fe7c10e758882e9af471d66bfe49e", "{\"abi\": \"b747fdbf74454a88d3a7db5d09e86236734fe7c10e758882e9af471d66bfe49e\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": \"dtype\", \"type\": \"::std::optional<at::ScalarType>\"}], \"host\": \"flag_gems.cumsum_\", \"op\": \"aten::cumsum_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & CumsumInplaceKernelPython(at::Tensor & self, int64_t dim, ::std::optional<at::ScalarType> dtype) {
   auto result = CumsumInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.cumsum_", {self, dim}, {PyKwarg{"dtype", dtype.has_value() ? c10::IValue(static_cast<int64_t>(*dtype)) : c10::IValue(), /*is_dtype=*/true, /*is_none=*/!dtype.has_value()}}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const ::std::optional<at::ScalarType>&>(dtype));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1534,7 +1534,7 @@ at::Tensor & Deg2radOutKernelPython(const at::Tensor & self, at::Tensor & out) {
 static TypedSourceSlot Deg2radInplaceFnSource("aten::deg2rad_", "flag_gems.deg2rad_", "3d2d50718ce595e0b0800687114219c27a9af8025282175d62a5be085b245a5f", "{\"abi\": \"3d2d50718ce595e0b0800687114219c27a9af8025282175d62a5be085b245a5f\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.deg2rad_\", \"op\": \"aten::deg2rad_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & Deg2radInplaceKernelPython(at::Tensor & self) {
   auto result = Deg2radInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.deg2rad_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1562,7 +1562,7 @@ at::Tensor DigammaKernelPython(const at::Tensor & self) {
 static TypedSourceSlot DigammaInplaceFnSource("aten::digamma_", "flag_gems.digamma_", "e936097f1de995591630a5c682aadf12a3fb82f12fd4d9bb0d8481b666bb606a", "{\"abi\": \"e936097f1de995591630a5c682aadf12a3fb82f12fd4d9bb0d8481b666bb606a\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.digamma_\", \"op\": \"aten::digamma_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & DigammaInplaceKernelPython(at::Tensor & self) {
   auto result = DigammaInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.digamma_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1610,28 +1610,28 @@ at::Tensor & DivOutKernelPython(const at::Tensor & self, const at::Tensor & othe
 static TypedSourceSlot DivInplaceScalarFnSource("aten::div_.Scalar", "flag_gems.true_divide_", "2f1a3ba554d41a2b19b2d40a3e2eaa17e0e1697eff910ed61d74ecbbe81b1519", "{\"abi\": \"2f1a3ba554d41a2b19b2d40a3e2eaa17e0e1697eff910ed61d74ecbbe81b1519\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.true_divide_\", \"op\": \"aten::div_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & DivInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = DivInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.true_divide_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot DivInplaceScalarModeFnSource("aten::div_.Scalar_mode", "flag_gems.div_mode_", "871bbcee96c52e6618902f77c9324e8ece1bd7e871e2779c4bef038b7c032546", "{\"abi\": \"871bbcee96c52e6618902f77c9324e8ece1bd7e871e2779c4bef038b7c032546\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}, {\"keyword\": null, \"type\": \"::std::optional<c10::string_view>\"}], \"host\": \"flag_gems.div_mode_\", \"op\": \"aten::div_.Scalar_mode\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & DivInplaceScalarModeKernelPython(at::Tensor & self, const at::Scalar & other, ::std::optional<c10::string_view> rounding_mode) {
   auto result = DivInplaceScalarModeFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.div_mode_", {self, other, rounding_mode}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other), static_cast<const ::std::optional<c10::string_view>&>(rounding_mode));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot DivInplaceTensorFnSource("aten::div_.Tensor", "flag_gems.true_divide_", "6d1efd4dab8b68fc6ef53784b24a42650b3ea3151c0feef2854997b2a9390992", "{\"abi\": \"6d1efd4dab8b68fc6ef53784b24a42650b3ea3151c0feef2854997b2a9390992\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.true_divide_\", \"op\": \"aten::div_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & DivInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = DivInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.true_divide_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot DivInplaceTensorModeFnSource("aten::div_.Tensor_mode", "flag_gems.div_mode_", "14f8ffcfc9874aec1cd17bfe1706310cadb031ee24fed24dba39d200c2825a04", "{\"abi\": \"14f8ffcfc9874aec1cd17bfe1706310cadb031ee24fed24dba39d200c2825a04\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"::std::optional<c10::string_view>\"}], \"host\": \"flag_gems.div_mode_\", \"op\": \"aten::div_.Tensor_mode\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & DivInplaceTensorModeKernelPython(at::Tensor & self, const at::Tensor & other, ::std::optional<c10::string_view> rounding_mode) {
   auto result = DivInplaceTensorModeFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.div_mode_", {self, other, rounding_mode}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other), static_cast<const ::std::optional<c10::string_view>&>(rounding_mode));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1652,7 +1652,7 @@ at::Tensor EluKernelPython(const at::Tensor & self, const at::Scalar & alpha, co
 static TypedSourceSlot EluInplaceFnSource("aten::elu_", "flag_gems.elu_", "480dcc394a1b20b732bfb919424cb72430af49e96f7181e23c40b817a6799e82", "{\"abi\": \"480dcc394a1b20b732bfb919424cb72430af49e96f7181e23c40b817a6799e82\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.elu_\", \"op\": \"aten::elu_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & EluInplaceKernelPython(at::Tensor & self, const at::Scalar & alpha, const at::Scalar & scale, const at::Scalar & input_scale) {
   auto result = EluInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.elu_", {self, alpha, scale, input_scale}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(alpha), static_cast<const at::Scalar&>(scale), static_cast<const at::Scalar&>(input_scale));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1673,7 +1673,7 @@ at::Tensor EmbeddingKernelPython(const at::Tensor & weight, const at::Tensor & i
 static TypedSourceSlot EmbeddingRenormInplaceFnSource("aten::embedding_renorm_", "flag_gems.embedding_renorm_", "296654394ef23aa1ad1692c3b926486872ee19d9103bf31ca0e8c8f710b2c0d1", "{\"abi\": \"296654394ef23aa1ad1692c3b926486872ee19d9103bf31ca0e8c8f710b2c0d1\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"double\"}, {\"keyword\": null, \"type\": \"double\"}], \"host\": \"flag_gems.embedding_renorm_\", \"op\": \"aten::embedding_renorm_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & EmbeddingRenormInplaceKernelPython(at::Tensor & self, const at::Tensor & indices, double max_norm, double norm_type) {
   auto result = EmbeddingRenormInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.embedding_renorm_", {self, indices, max_norm, norm_type}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(indices), static_cast<const double&>(max_norm), static_cast<const double&>(norm_type));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1701,14 +1701,14 @@ at::Tensor EqTensorKernelPython(const at::Tensor & self, const at::Tensor & othe
 static TypedSourceSlot EqInplaceScalarFnSource("aten::eq_.Scalar", "flag_gems.eq_scalar_", "072f09e8d11622619e16d7c9699eb097dbb065692fb36f605190b81838f99f02", "{\"abi\": \"072f09e8d11622619e16d7c9699eb097dbb065692fb36f605190b81838f99f02\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.eq_scalar_\", \"op\": \"aten::eq_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & EqInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = EqInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.eq_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot EqInplaceTensorFnSource("aten::eq_.Tensor", "flag_gems.eq_", "80481cd71147151afe24df3307a13696c737f07c0cc0c54dac4b0127c631e70e", "{\"abi\": \"80481cd71147151afe24df3307a13696c737f07c0cc0c54dac4b0127c631e70e\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.eq_\", \"op\": \"aten::eq_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & EqInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = EqInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.eq_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1722,7 +1722,7 @@ at::Tensor ErfKernelPython(const at::Tensor & self) {
 static TypedSourceSlot ErfInplaceFnSource("aten::erf_", "flag_gems.erf_", "466dc9425502cc6fbaea42603bf87c9e8a0ec2b0b4f6b064c719be70ee04d5df", "{\"abi\": \"466dc9425502cc6fbaea42603bf87c9e8a0ec2b0b4f6b064c719be70ee04d5df\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.erf_\", \"op\": \"aten::erf_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ErfInplaceKernelPython(at::Tensor & self) {
   auto result = ErfInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.erf_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1736,7 +1736,7 @@ at::Tensor ErfcKernelPython(const at::Tensor & self) {
 static TypedSourceSlot ErfcInplaceFnSource("aten::erfc_", "flag_gems.erfc_", "8a3ba6a6a92c3b000d7171ad9d7809bc789d62117692336b49423d459f9836a2", "{\"abi\": \"8a3ba6a6a92c3b000d7171ad9d7809bc789d62117692336b49423d459f9836a2\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.erfc_\", \"op\": \"aten::erfc_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ErfcInplaceKernelPython(at::Tensor & self) {
   auto result = ErfcInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.erfc_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1750,7 +1750,7 @@ at::Tensor ErfinvKernelPython(const at::Tensor & self) {
 static TypedSourceSlot ErfinvInplaceFnSource("aten::erfinv_", "flag_gems.erfinv_", "1d975d3a25ccba8421ddfe8aa6d6362bee40bc2b7008bf4e2f01bad71751257c", "{\"abi\": \"1d975d3a25ccba8421ddfe8aa6d6362bee40bc2b7008bf4e2f01bad71751257c\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.erfinv_\", \"op\": \"aten::erfinv_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ErfinvInplaceKernelPython(at::Tensor & self) {
   auto result = ErfinvInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.erfinv_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1777,14 +1777,14 @@ at::Tensor Exp2KernelPython(const at::Tensor & self) {
 static TypedSourceSlot Exp2InplaceFnSource("aten::exp2_", "flag_gems.exp2_", "6c071575b02252846c319878ab4de1051103aa2e9f6e2cf0df122be67e515966", "{\"abi\": \"6c071575b02252846c319878ab4de1051103aa2e9f6e2cf0df122be67e515966\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.exp2_\", \"op\": \"aten::exp2_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & Exp2InplaceKernelPython(at::Tensor & self) {
   auto result = Exp2InplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.exp2_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot ExpInplaceFnSource("aten::exp_", "flag_gems.exp_", "2f8352ae2b5505b40b34cf6d5d3eebbe9bccabbfe8b96cb28b4a33264384d6d6", "{\"abi\": \"2f8352ae2b5505b40b34cf6d5d3eebbe9bccabbfe8b96cb28b4a33264384d6d6\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.exp_\", \"op\": \"aten::exp_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ExpInplaceKernelPython(at::Tensor & self) {
   auto result = ExpInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.exp_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1804,14 +1804,14 @@ at::Tensor & Expm1OutKernelPython(const at::Tensor & self, at::Tensor & out) {
 static TypedSourceSlot Expm1InplaceFnSource("aten::expm1_", "flag_gems.expm1_", "f7d1d66a470cdc87bf546b9c3502ab7d4a186ac1b448607cd2c44b10ad60d921", "{\"abi\": \"f7d1d66a470cdc87bf546b9c3502ab7d4a186ac1b448607cd2c44b10ad60d921\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.expm1_\", \"op\": \"aten::expm1_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & Expm1InplaceKernelPython(at::Tensor & self) {
   auto result = Expm1InplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.expm1_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot ExponentialInplaceFnSource("aten::exponential_", "flag_gems.exponential_", "673f594ad54bf27974dd340395d986c837b3d81d16f704b664a26ca5ab98d39b", "{\"abi\": \"673f594ad54bf27974dd340395d986c837b3d81d16f704b664a26ca5ab98d39b\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"double\"}], \"host\": \"flag_gems.exponential_\", \"op\": \"aten::exponential_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ExponentialInplaceKernelPython(at::Tensor & self, double lambd, ::std::optional<at::Generator> generator) {
   auto result = ExponentialInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_RandomInplace("flag_gems.exponential_", {self, lambd}); }, static_cast<const at::Tensor&>(self), static_cast<const double&>(lambd));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1853,7 +1853,7 @@ at::Tensor FillScalarKernelPython(const at::Tensor & self, const at::Scalar & va
 static TypedSourceSlot FillScalarOutFnSource("aten::fill.Scalar_out", "flag_gems.fill_scalar_out", "737087f788e0f10c1fc440dbe5fcf4bc6cfaa084437e5230fd5047248881f7f1", "{\"abi\": \"737087f788e0f10c1fc440dbe5fcf4bc6cfaa084437e5230fd5047248881f7f1\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.fill_scalar_out\", \"op\": \"aten::fill.Scalar_out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FillScalarOutKernelPython(const at::Tensor & self, const at::Scalar & value, at::Tensor & out) {
   auto result = FillScalarOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.fill_scalar_out", {self, value}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(value));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -1867,21 +1867,21 @@ at::Tensor FillTensorKernelPython(const at::Tensor & self, const at::Tensor & va
 static TypedSourceSlot FillTensorOutFnSource("aten::fill.Tensor_out", "flag_gems.fill_tensor_out", "24437c96d6f8a4382f119e093a432755d2ec9082851faa52f1c521dea5abae28", "{\"abi\": \"24437c96d6f8a4382f119e093a432755d2ec9082851faa52f1c521dea5abae28\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.fill_tensor_out\", \"op\": \"aten::fill.Tensor_out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FillTensorOutKernelPython(const at::Tensor & self, const at::Tensor & value, at::Tensor & out) {
   auto result = FillTensorOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.fill_tensor_out", {self, value}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(value));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot FillInplaceScalarFnSource("aten::fill_.Scalar", "flag_gems.fill_scalar_", "c43fa1092efd7ee41c539dabfb87cd1b004e7818884d6947dd6310221504a0ed", "{\"abi\": \"c43fa1092efd7ee41c539dabfb87cd1b004e7818884d6947dd6310221504a0ed\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.fill_scalar_\", \"op\": \"aten::fill_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FillInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & value) {
   auto result = FillInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.fill_scalar_", {self, value}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot FillInplaceTensorFnSource("aten::fill_.Tensor", "flag_gems.fill_tensor_", "b41c2f71a3fb4b97612a12a733b3e6e87bff6a678ce10d53f1c854a11ef337c4", "{\"abi\": \"b41c2f71a3fb4b97612a12a733b3e6e87bff6a678ce10d53f1c854a11ef337c4\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.fill_tensor_\", \"op\": \"aten::fill_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FillInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & value) {
   auto result = FillInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.fill_tensor_", {self, value}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1902,14 +1902,14 @@ at::Tensor FloorKernelPython(const at::Tensor & self) {
 static TypedSourceSlot FloorOutFnSource("aten::floor.out", "flag_gems.floor_out", "6da306a91a96b5d91a4aee860870ac84ef4001edda452c7ae13a248b636b4feb", "{\"abi\": \"6da306a91a96b5d91a4aee860870ac84ef4001edda452c7ae13a248b636b4feb\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.floor_out\", \"op\": \"aten::floor.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FloorOutKernelPython(const at::Tensor & self, at::Tensor & out) {
   auto result = FloorOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.floor_out", {self}); }, static_cast<const at::Tensor&>(self));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot FloorInplaceFnSource("aten::floor_", "flag_gems.floor_", "c983cc495d0802c34339595b726955b562025403c38b2d5107133b7893495ead", "{\"abi\": \"c983cc495d0802c34339595b726955b562025403c38b2d5107133b7893495ead\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.floor_\", \"op\": \"aten::floor_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FloorInplaceKernelPython(at::Tensor & self) {
   auto result = FloorInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.floor_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1930,14 +1930,14 @@ at::Tensor FloorDivideScalarKernelPython(const at::Tensor & self, const at::Scal
 static TypedSourceSlot FloorDivideInplaceScalarFnSource("aten::floor_divide_.Scalar", "flag_gems.floor_divide_", "681ef9c3434932118a7840e289bc095fbadfdd7299e37b22edaad998909be074", "{\"abi\": \"681ef9c3434932118a7840e289bc095fbadfdd7299e37b22edaad998909be074\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.floor_divide_\", \"op\": \"aten::floor_divide_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FloorDivideInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = FloorDivideInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.floor_divide_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot FloorDivideInplaceTensorFnSource("aten::floor_divide_.Tensor", "flag_gems.floor_divide_", "332f29af82d37c39067ead984bdc7508d2a3b04744593ca7b9a102fc67a366f7", "{\"abi\": \"332f29af82d37c39067ead984bdc7508d2a3b04744593ca7b9a102fc67a366f7\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.floor_divide_\", \"op\": \"aten::floor_divide_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FloorDivideInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = FloorDivideInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.floor_divide_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -1984,14 +1984,14 @@ at::Tensor FmodTensorKernelPython(const at::Tensor & self, const at::Tensor & ot
 static TypedSourceSlot FmodInplaceScalarFnSource("aten::fmod_.Scalar", "flag_gems.fmod_scalar_", "c410be49b484f3a02b5e1fc9a84deeaa947ae95832f012dda00828c2cafaa9b8", "{\"abi\": \"c410be49b484f3a02b5e1fc9a84deeaa947ae95832f012dda00828c2cafaa9b8\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.fmod_scalar_\", \"op\": \"aten::fmod_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FmodInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = FmodInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.fmod_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot FmodInplaceTensorFnSource("aten::fmod_.Tensor", "flag_gems.fmod_tensor_", "ffba35914a2bfdb123ce6fe92861cdf82820e80888b9090dbb4bae825396d8e7", "{\"abi\": \"ffba35914a2bfdb123ce6fe92861cdf82820e80888b9090dbb4bae825396d8e7\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.fmod_tensor_\", \"op\": \"aten::fmod_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FmodInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = FmodInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.fmod_tensor_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2005,7 +2005,7 @@ at::Tensor FracKernelPython(const at::Tensor & self) {
 static TypedSourceSlot FracInplaceFnSource("aten::frac_", "flag_gems.frac_", "6f24a1bd8c74369d310cf54f6d8dc115aab29f6b13a5fe2b373835fa53714275", "{\"abi\": \"6f24a1bd8c74369d310cf54f6d8dc115aab29f6b13a5fe2b373835fa53714275\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.frac_\", \"op\": \"aten::frac_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & FracInplaceKernelPython(at::Tensor & self) {
   auto result = FracInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.frac_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2048,14 +2048,14 @@ at::Tensor GcdKernelPython(const at::Tensor & self, const at::Tensor & other) {
 static TypedSourceSlot GcdOutFnSource("aten::gcd.out", "flag_gems.gcd_out", "d13b80d85826fb48c94980cadeb45e65188691b0cc873d69f51820e34b113e3b", "{\"abi\": \"d13b80d85826fb48c94980cadeb45e65188691b0cc873d69f51820e34b113e3b\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.gcd_out\", \"op\": \"aten::gcd.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & GcdOutKernelPython(const at::Tensor & self, const at::Tensor & other, at::Tensor & out) {
   auto result = GcdOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.gcd_out", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot GcdInplaceFnSource("aten::gcd_", "flag_gems.gcd_", "9a61e085fb836124d27463aaac291b6cc7abf0ae1fe321147664ef6c95f534f2", "{\"abi\": \"9a61e085fb836124d27463aaac291b6cc7abf0ae1fe321147664ef6c95f534f2\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.gcd_\", \"op\": \"aten::gcd_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & GcdInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = GcdInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.gcd_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2083,7 +2083,7 @@ at::Tensor GeluKernelPython(const at::Tensor & self, c10::string_view approximat
 static TypedSourceSlot GeluInplaceFnSource("aten::gelu_", "flag_gems.gelu_", "499dfcd3912a4b3ea454ff4de8d82f1594f4449690730b3d2cb856c7a46b60bf", "{\"abi\": \"499dfcd3912a4b3ea454ff4de8d82f1594f4449690730b3d2cb856c7a46b60bf\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"approximate\", \"type\": \"c10::string_view\"}], \"host\": \"flag_gems.gelu_\", \"op\": \"aten::gelu_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & GeluInplaceKernelPython(at::Tensor & self, c10::string_view approximate) {
   auto result = GeluInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.gelu_", {self}, {PyKwarg{"approximate", approximate}}); }, static_cast<const at::Tensor&>(self), static_cast<const c10::string_view&>(approximate));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2140,14 +2140,14 @@ at::Tensor GtTensorKernelPython(const at::Tensor & self, const at::Tensor & othe
 static TypedSourceSlot GtInplaceScalarFnSource("aten::gt_.Scalar", "flag_gems.gt_scalar_", "1c32f0e2691521e143d352219a672d0b32fbbf93889440d1eb2033bf739b6aa4", "{\"abi\": \"1c32f0e2691521e143d352219a672d0b32fbbf93889440d1eb2033bf739b6aa4\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.gt_scalar_\", \"op\": \"aten::gt_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & GtInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = GtInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.gt_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot GtInplaceTensorFnSource("aten::gt_.Tensor", "flag_gems.gt_tensor_", "6b32ec40a2a14d90092dbb161ae50b83f8382272b334f4122484712791ee691d", "{\"abi\": \"6b32ec40a2a14d90092dbb161ae50b83f8382272b334f4122484712791ee691d\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.gt_tensor_\", \"op\": \"aten::gt_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & GtInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = GtInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.gt_tensor_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2200,7 +2200,7 @@ at::Tensor & HardswishOutKernelPython(const at::Tensor & self, at::Tensor & out)
 static TypedSourceSlot HardswishInplaceFnSource("aten::hardswish_", "flag_gems.hardswish_", "4e243f3e726034ace031dc803589d8a78aa926f4c22adf026a4b7e14bee09d74", "{\"abi\": \"4e243f3e726034ace031dc803589d8a78aa926f4c22adf026a4b7e14bee09d74\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.hardswish_\", \"op\": \"aten::hardswish_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & HardswishInplaceKernelPython(at::Tensor & self) {
   auto result = HardswishInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.hardswish_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2221,14 +2221,14 @@ at::Tensor HardtanhKernelPython(const at::Tensor & self, const at::Scalar & min_
 static TypedSourceSlot HardtanhOutFnSource("aten::hardtanh.out", "flag_gems.hardtanh_out", "3e5dbc4d51f3bd344b03ffadc2210a8af44ca547c2ba7d9a3ea04be5a3083fd4", "{\"abi\": \"3e5dbc4d51f3bd344b03ffadc2210a8af44ca547c2ba7d9a3ea04be5a3083fd4\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.hardtanh_out\", \"op\": \"aten::hardtanh.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & HardtanhOutKernelPython(const at::Tensor & self, const at::Scalar & min_val, const at::Scalar & max_val, at::Tensor & out) {
   auto result = HardtanhOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.hardtanh_out", {self, min_val, max_val}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(min_val), static_cast<const at::Scalar&>(max_val));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot HardtanhInplaceFnSource("aten::hardtanh_", "flag_gems.hardtanh_", "4015cb61f9810444b7e749ddf17e2375129e107fed2aaf30885bf9e342f86087", "{\"abi\": \"4015cb61f9810444b7e749ddf17e2375129e107fed2aaf30885bf9e342f86087\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.hardtanh_\", \"op\": \"aten::hardtanh_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & HardtanhInplaceKernelPython(at::Tensor & self, const at::Scalar & min_val, const at::Scalar & max_val) {
   auto result = HardtanhInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.hardtanh_", {self, min_val, max_val}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(min_val), static_cast<const at::Scalar&>(max_val));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2256,7 +2256,7 @@ at::Tensor HeavisideKernelPython(const at::Tensor & self, const at::Tensor & val
 static TypedSourceSlot HeavisideInplaceFnSource("aten::heaviside_", "flag_gems.heaviside_", "e2ed5262ccc8bd9ede0d2b462d6c1f9fe209f6887fd2e836f07e8b7f4eb432d3", "{\"abi\": \"e2ed5262ccc8bd9ede0d2b462d6c1f9fe209f6887fd2e836f07e8b7f4eb432d3\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.heaviside_\", \"op\": \"aten::heaviside_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & HeavisideInplaceKernelPython(at::Tensor & self, const at::Tensor & values) {
   auto result = HeavisideInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.heaviside_", {self, values}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(values));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2290,7 +2290,7 @@ at::Tensor HypotKernelPython(const at::Tensor & self, const at::Tensor & other) 
 static TypedSourceSlot HypotInplaceFnSource("aten::hypot_", "flag_gems.hypot_", "412e9ae6262b39f79e23ca41ff7e4b0133b667a3a69eefd033fe5157f7761ca1", "{\"abi\": \"412e9ae6262b39f79e23ca41ff7e4b0133b667a3a69eefd033fe5157f7761ca1\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.hypot_\", \"op\": \"aten::hypot_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & HypotInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = HypotInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.hypot_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2317,7 +2317,7 @@ at::Tensor IgammaKernelPython(const at::Tensor & self, const at::Tensor & other)
 static TypedSourceSlot IgammaInplaceFnSource("aten::igamma_", "flag_gems.igamma_", "d5c91cae1d68623196d8f2e16e97fd925812dbf073ad2ab15e9e28d21cb7ad5d", "{\"abi\": \"d5c91cae1d68623196d8f2e16e97fd925812dbf073ad2ab15e9e28d21cb7ad5d\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.igamma_\", \"op\": \"aten::igamma_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & IgammaInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = IgammaInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.igamma_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2337,7 +2337,7 @@ at::Tensor & IgammacOutKernelPython(const at::Tensor & self, const at::Tensor & 
 static TypedSourceSlot IgammacInplaceFnSource("aten::igammac_", "flag_gems.igammac_", "7857096a99efdc1a7a9a50531138e499de4ab3627e8b5ca67cbbff90ebf28d24", "{\"abi\": \"7857096a99efdc1a7a9a50531138e499de4ab3627e8b5ca67cbbff90ebf28d24\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.igammac_\", \"op\": \"aten::igammac_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & IgammacInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = IgammacInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.igammac_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2358,7 +2358,7 @@ at::Tensor IndexAddKernelPython(const at::Tensor & self, int64_t dim, const at::
 static TypedSourceSlot IndexAddInplaceFnSource("aten::index_add_", "flag_gems.index_add_", "9b89ab5e1e10e60e55ef448d87c3b0c260463321947eee403e0abd7790a53299", "{\"abi\": \"9b89ab5e1e10e60e55ef448d87c3b0c260463321947eee403e0abd7790a53299\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.index_add_\", \"op\": \"aten::index_add_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & IndexAddInplaceKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & source, const at::Scalar & alpha) {
   auto result = IndexAddInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.index_add_", {self, dim, index, source, alpha}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(source), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2372,7 +2372,7 @@ at::Tensor IndexCopyKernelPython(const at::Tensor & self, int64_t dim, const at:
 static TypedSourceSlot IndexCopyInplaceFnSource("aten::index_copy_", "flag_gems.index_copy_", "294e35adc0237c782c9eb74c87137b8047f03c641200b99ed2b116f76af02f37", "{\"abi\": \"294e35adc0237c782c9eb74c87137b8047f03c641200b99ed2b116f76af02f37\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.index_copy_\", \"op\": \"aten::index_copy_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & IndexCopyInplaceKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & source) {
   auto result = IndexCopyInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.index_copy_", {self, dim, index, source}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(source));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2393,21 +2393,21 @@ at::Tensor IndexFillIntTensorKernelPython(const at::Tensor & self, int64_t dim, 
 static TypedSourceSlot IndexFillInplaceIntScalarFnSource("aten::index_fill_.int_Scalar", "flag_gems.index_fill_", "2543186f2e33f1743893e73842a1d6ed57ddd396247af286eaea510e48c63536", "{\"abi\": \"2543186f2e33f1743893e73842a1d6ed57ddd396247af286eaea510e48c63536\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.index_fill_\", \"op\": \"aten::index_fill_.int_Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & IndexFillInplaceIntScalarKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Scalar & value) {
   auto result = IndexFillInplaceIntScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.index_fill_", {self, dim, index, value}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Scalar&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot IndexFillInplaceIntTensorFnSource("aten::index_fill_.int_Tensor", "flag_gems.index_fill_", "d7ea46b0c6da3b0846fdfd3d5e372a9d9228c473067cab48f1ccd82f56f2c7c6", "{\"abi\": \"d7ea46b0c6da3b0846fdfd3d5e372a9d9228c473067cab48f1ccd82f56f2c7c6\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.index_fill_\", \"op\": \"aten::index_fill_.int_Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & IndexFillInplaceIntTensorKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & value) {
   auto result = IndexFillInplaceIntTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.index_fill_", {self, dim, index, value}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot IndexReduceInplaceFnSource("aten::index_reduce_", "flag_gems.index_reduce_", "2e9e86b63cdb7237c757baafa6eed0710fc44b3f165235eacba155b77f7f18c3", "{\"abi\": \"2e9e86b63cdb7237c757baafa6eed0710fc44b3f165235eacba155b77f7f18c3\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"c10::string_view\"}, {\"keyword\": \"include_self\", \"type\": \"bool\"}], \"host\": \"flag_gems.index_reduce_\", \"op\": \"aten::index_reduce_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & IndexReduceInplaceKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & source, c10::string_view reduce, bool include_self) {
   auto result = IndexReduceInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.index_reduce_", {self, dim, index, source, reduce}, {PyKwarg{"include_self", include_self}}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(source), static_cast<const c10::string_view&>(reduce), static_cast<const bool&>(include_self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2463,7 +2463,7 @@ at::Tensor IsneginfKernelPython(const at::Tensor & self) {
 static TypedSourceSlot IsneginfOutFnSource("aten::isneginf.out", "flag_gems.isneginf_out", "889fb0e08e88a0e5c1994df8c374ebe468e3b91e28b8eab2b44614399034d8e8", "{\"abi\": \"889fb0e08e88a0e5c1994df8c374ebe468e3b91e28b8eab2b44614399034d8e8\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.isneginf_out\", \"op\": \"aten::isneginf.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & IsneginfOutKernelPython(const at::Tensor & self, at::Tensor & out) {
   auto result = IsneginfOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.isneginf_out", {self}); }, static_cast<const at::Tensor&>(self));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -2492,7 +2492,7 @@ at::Tensor LcmKernelPython(const at::Tensor & self, const at::Tensor & other) {
 static TypedSourceSlot LcmInplaceFnSource("aten::lcm_", "flag_gems.lcm_", "1c64463f47a9521952121aff3c9faab88c55945d331ae4e5396e93da901c8095", "{\"abi\": \"1c64463f47a9521952121aff3c9faab88c55945d331ae4e5396e93da901c8095\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.lcm_\", \"op\": \"aten::lcm_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LcmInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = LcmInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.lcm_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2513,14 +2513,14 @@ at::Tensor LeTensorKernelPython(const at::Tensor & self, const at::Tensor & othe
 static TypedSourceSlot LeInplaceScalarFnSource("aten::le_.Scalar", "flag_gems.le_scalar_", "f7f89fc3c169ab9bb578d5ba48819c584f693b35511c416493dbb369e790498b", "{\"abi\": \"f7f89fc3c169ab9bb578d5ba48819c584f693b35511c416493dbb369e790498b\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.le_scalar_\", \"op\": \"aten::le_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LeInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = LeInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.le_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot LeInplaceTensorFnSource("aten::le_.Tensor", "flag_gems.le_", "57aeae4ffc79c5b3c5fe29eca199fa7fc64f5bad4ced3dc69163731c878c8514", "{\"abi\": \"57aeae4ffc79c5b3c5fe29eca199fa7fc64f5bad4ced3dc69163731c878c8514\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.le_\", \"op\": \"aten::le_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LeInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = LeInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.le_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2534,14 +2534,14 @@ at::Tensor LeakyReluKernelPython(const at::Tensor & self, const at::Scalar & neg
 static TypedSourceSlot LeakyReluOutFnSource("aten::leaky_relu.out", "flag_gems.leaky_relu_out", "c15277981a1d0b7fa645cd4184376f0852215b5da4d39ae43a916995fc528779", "{\"abi\": \"c15277981a1d0b7fa645cd4184376f0852215b5da4d39ae43a916995fc528779\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.leaky_relu_out\", \"op\": \"aten::leaky_relu.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LeakyReluOutKernelPython(const at::Tensor & self, const at::Scalar & negative_slope, at::Tensor & out) {
   auto result = LeakyReluOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.leaky_relu_out", {self, negative_slope}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(negative_slope));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot LeakyReluInplaceFnSource("aten::leaky_relu_", "flag_gems.leaky_relu_", "5a7bca38cd1dd638af8368d5beec76ccd9df2e7e887ec20363948bfc39a39181", "{\"abi\": \"5a7bca38cd1dd638af8368d5beec76ccd9df2e7e887ec20363948bfc39a39181\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.leaky_relu_\", \"op\": \"aten::leaky_relu_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LeakyReluInplaceKernelPython(at::Tensor & self, const at::Scalar & negative_slope) {
   auto result = LeakyReluInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.leaky_relu_", {self, negative_slope}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(negative_slope));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2569,14 +2569,14 @@ at::Tensor LerpTensorKernelPython(const at::Tensor & self, const at::Tensor & en
 static TypedSourceSlot LerpInplaceScalarFnSource("aten::lerp_.Scalar", "flag_gems.lerp_scalar_", "cbf586597c74509eb18b81f93985667b0ad27fb272d1c772066e89607e31d269", "{\"abi\": \"cbf586597c74509eb18b81f93985667b0ad27fb272d1c772066e89607e31d269\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.lerp_scalar_\", \"op\": \"aten::lerp_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LerpInplaceScalarKernelPython(at::Tensor & self, const at::Tensor & end, const at::Scalar & weight) {
   auto result = LerpInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.lerp_scalar_", {self, end, weight}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(end), static_cast<const at::Scalar&>(weight));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot LerpInplaceTensorFnSource("aten::lerp_.Tensor", "flag_gems.lerp_tensor_", "f38ee5d15468cb55cbcf8954e2cba2a3601fbd9167a270d871259f600af348f1", "{\"abi\": \"f38ee5d15468cb55cbcf8954e2cba2a3601fbd9167a270d871259f600af348f1\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.lerp_tensor_\", \"op\": \"aten::lerp_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LerpInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & end, const at::Tensor & weight) {
   auto result = LerpInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.lerp_tensor_", {self, end, weight}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(end), static_cast<const at::Tensor&>(weight));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2590,7 +2590,7 @@ at::Tensor LgammaKernelPython(const at::Tensor & self) {
 static TypedSourceSlot LgammaInplaceFnSource("aten::lgamma_", "flag_gems.lgamma_", "72bd9b680e8803eb68df9dfd826dfa0a121f2d9db01242b53fb061e89a2183c2", "{\"abi\": \"72bd9b680e8803eb68df9dfd826dfa0a121f2d9db01242b53fb061e89a2183c2\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.lgamma_\", \"op\": \"aten::lgamma_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LgammaInplaceKernelPython(at::Tensor & self) {
   auto result = LgammaInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.lgamma_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2604,7 +2604,7 @@ at::Tensor LiftKernelPython(const at::Tensor & self) {
 static TypedSourceSlot LiftOutFnSource("aten::lift.out", "flag_gems.lift_out", "86a67ba87b0b27a7cdca251b776116c527c8ce3b548259071653f6de4c1cd073", "{\"abi\": \"86a67ba87b0b27a7cdca251b776116c527c8ce3b548259071653f6de4c1cd073\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.lift_out\", \"op\": \"aten::lift.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LiftOutKernelPython(const at::Tensor & self, at::Tensor & out) {
   auto result = LiftOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.lift_out", {self}); }, static_cast<const at::Tensor&>(self));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -2674,9 +2674,9 @@ static TypedSourceSlot LinalgLuFnSource("aten::linalg_lu", "flag_gems.linalg_lu"
 static TypedSourceSlot LinalgLuOutFnSource("aten::linalg_lu.out", "flag_gems.linalg_lu_out", "cc88ed4bb5ae0adfb9eef667488e61b9c5d58aecbc23948a44d4a6524af60ede", "{\"abi\": \"cc88ed4bb5ae0adfb9eef667488e61b9c5d58aecbc23948a44d4a6524af60ede\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"pivot\", \"type\": \"bool\"}], \"host\": \"flag_gems.linalg_lu_out\", \"op\": \"aten::linalg_lu.out\", \"outputs\": 3, \"result_type\": \"std::vector<at::Tensor>\"}");
 ::std::tuple<at::Tensor &,at::Tensor &,at::Tensor &> LinalgLuOutKernelPython(const at::Tensor & A, bool pivot, at::Tensor & P, at::Tensor & L, at::Tensor & U) {
   auto result = LinalgLuOutFnSource.Call<std::vector<at::Tensor>>([&]() { return CallPythonOp_GenericKwTuple("flag_gems.linalg_lu_out", {A}, {PyKwarg{"pivot", pivot}}, 3); }, static_cast<const at::Tensor&>(A), static_cast<const bool&>(pivot));
-  P.copy_(result[0]);
-  L.copy_(result[1]);
-  U.copy_(result[2]);
+  CopyIfDifferent(P, result[0]);
+  CopyIfDifferent(L, result[1]);
+  CopyIfDifferent(U, result[2]);
   return {P, L, U};
 }
 
@@ -2692,9 +2692,9 @@ static TypedSourceSlot LinalgLuFactorExFnSource("aten::linalg_lu_factor_ex", "fl
 static TypedSourceSlot LinalgLuFactorExOutFnSource("aten::linalg_lu_factor_ex.out", "flag_gems.linalg_lu_factor_ex_out", "022f8899762ed3e00792e375553b08f29dfe9d5a2297ba54354bac417cba3193", "{\"abi\": \"022f8899762ed3e00792e375553b08f29dfe9d5a2297ba54354bac417cba3193\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"pivot\", \"type\": \"bool\"}, {\"keyword\": \"check_errors\", \"type\": \"bool\"}], \"host\": \"flag_gems.linalg_lu_factor_ex_out\", \"op\": \"aten::linalg_lu_factor_ex.out\", \"outputs\": 3, \"result_type\": \"std::vector<at::Tensor>\"}");
 ::std::tuple<at::Tensor &,at::Tensor &,at::Tensor &> LinalgLuFactorExOutKernelPython(const at::Tensor & A, bool pivot, bool check_errors, at::Tensor & LU, at::Tensor & pivots, at::Tensor & info) {
   auto result = LinalgLuFactorExOutFnSource.Call<std::vector<at::Tensor>>([&]() { return CallPythonOp_GenericKwTuple("flag_gems.linalg_lu_factor_ex_out", {A}, {PyKwarg{"pivot", pivot}, PyKwarg{"check_errors", check_errors}}, 3); }, static_cast<const at::Tensor&>(A), static_cast<const bool&>(pivot), static_cast<const bool&>(check_errors));
-  LU.copy_(result[0]);
-  pivots.copy_(result[1]);
-  info.copy_(result[2]);
+  CopyIfDifferent(LU, result[0]);
+  CopyIfDifferent(pivots, result[1]);
+  CopyIfDifferent(info, result[2]);
   return {LU, pivots, info};
 }
 
@@ -2708,7 +2708,7 @@ at::Tensor LinalgMatrixExpKernelPython(const at::Tensor & self) {
 static TypedSourceSlot LinalgMatrixExpOutFnSource("aten::linalg_matrix_exp.out", "flag_gems.linalg_matrix_exp_out", "793b161724dc5479ba0ae4055a2860f247263c87a1538f74c43f441db6f5f8f3", "{\"abi\": \"793b161724dc5479ba0ae4055a2860f247263c87a1538f74c43f441db6f5f8f3\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.linalg_matrix_exp_out\", \"op\": \"aten::linalg_matrix_exp.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LinalgMatrixExpOutKernelPython(const at::Tensor & self, at::Tensor & out) {
   auto result = LinalgMatrixExpOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.linalg_matrix_exp_out", {self}); }, static_cast<const at::Tensor&>(self));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -2736,7 +2736,7 @@ at::Tensor LinalgSolveTriangularKernelPython(const at::Tensor & self, const at::
 static TypedSourceSlot LinalgSolveTriangularOutFnSource("aten::linalg_solve_triangular.out", "flag_gems.linalg_solve_triangular_out", "4f61ce26a6ea9c5ac9d660c5199beb7d5f42caff116f68fdbf06a64990aefe23", "{\"abi\": \"4f61ce26a6ea9c5ac9d660c5199beb7d5f42caff116f68fdbf06a64990aefe23\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"upper\", \"type\": \"bool\"}, {\"keyword\": \"left\", \"type\": \"bool\"}, {\"keyword\": \"unitriangular\", \"type\": \"bool\"}], \"host\": \"flag_gems.linalg_solve_triangular_out\", \"op\": \"aten::linalg_solve_triangular.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LinalgSolveTriangularOutKernelPython(const at::Tensor & self, const at::Tensor & B, bool upper, bool left, bool unitriangular, at::Tensor & out) {
   auto result = LinalgSolveTriangularOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.linalg_solve_triangular_out", {self, B}, {PyKwarg{"upper", upper}, PyKwarg{"left", left}, PyKwarg{"unitriangular", unitriangular}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(B), static_cast<const bool&>(upper), static_cast<const bool&>(left), static_cast<const bool&>(unitriangular));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -2777,7 +2777,7 @@ at::Tensor & Log10OutKernelPython(const at::Tensor & self, at::Tensor & out) {
 static TypedSourceSlot Log10InplaceFnSource("aten::log10_", "flag_gems.log10_", "85f77c508d7644ff6e349e0bf1a48df55880e40ae4627d298830dad38b719b81", "{\"abi\": \"85f77c508d7644ff6e349e0bf1a48df55880e40ae4627d298830dad38b719b81\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.log10_\", \"op\": \"aten::log10_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & Log10InplaceKernelPython(at::Tensor & self) {
   auto result = Log10InplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.log10_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2797,7 +2797,7 @@ at::Tensor & Log1pOutKernelPython(const at::Tensor & self, at::Tensor & out) {
 static TypedSourceSlot Log1pInplaceFnSource("aten::log1p_", "flag_gems.log1p_", "65c695c17b39202eb4500ce4400f22a11c290ee52bd661b85137ecc6e69a657a", "{\"abi\": \"65c695c17b39202eb4500ce4400f22a11c290ee52bd661b85137ecc6e69a657a\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.log1p_\", \"op\": \"aten::log1p_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & Log1pInplaceKernelPython(at::Tensor & self) {
   auto result = Log1pInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.log1p_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2811,7 +2811,7 @@ at::Tensor Log2KernelPython(const at::Tensor & self) {
 static TypedSourceSlot Log2InplaceFnSource("aten::log2_", "flag_gems.log2_", "6fb46253bc21ac13e9a2f65c45a1e069299e2069dffd799ab57fad1e406de8cb", "{\"abi\": \"6fb46253bc21ac13e9a2f65c45a1e069299e2069dffd799ab57fad1e406de8cb\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.log2_\", \"op\": \"aten::log2_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & Log2InplaceKernelPython(at::Tensor & self) {
   auto result = Log2InplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.log2_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2885,7 +2885,7 @@ at::Tensor LogicalAndKernelPython(const at::Tensor & self, const at::Tensor & ot
 static TypedSourceSlot LogicalAndInplaceFnSource("aten::logical_and_", "flag_gems.logical_and_", "3ef88c44501a474a4bebd60c640b56015a88f23c4a60a89d43f646c7f44373ae", "{\"abi\": \"3ef88c44501a474a4bebd60c640b56015a88f23c4a60a89d43f646c7f44373ae\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.logical_and_\", \"op\": \"aten::logical_and_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LogicalAndInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = LogicalAndInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.logical_and_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2899,7 +2899,7 @@ at::Tensor LogicalNotKernelPython(const at::Tensor & self) {
 static TypedSourceSlot LogicalNotInplaceFnSource("aten::logical_not_", "flag_gems.logical_not_", "57464adf18256be5ec3652ad5bd854877911170df23f58296b2c36e92c21750f", "{\"abi\": \"57464adf18256be5ec3652ad5bd854877911170df23f58296b2c36e92c21750f\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.logical_not_\", \"op\": \"aten::logical_not_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LogicalNotInplaceKernelPython(at::Tensor & self) {
   auto result = LogicalNotInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.logical_not_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2913,7 +2913,7 @@ at::Tensor LogicalOrKernelPython(const at::Tensor & self, const at::Tensor & oth
 static TypedSourceSlot LogicalOrInplaceFnSource("aten::logical_or_", "flag_gems.logical_or_", "594f9c5e4ef97948ffa5e80059ac264d8f60a937eeb098da80efd61ea7413ae0", "{\"abi\": \"594f9c5e4ef97948ffa5e80059ac264d8f60a937eeb098da80efd61ea7413ae0\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.logical_or_\", \"op\": \"aten::logical_or_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LogicalOrInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = LogicalOrInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.logical_or_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2927,7 +2927,7 @@ at::Tensor LogicalXorKernelPython(const at::Tensor & self, const at::Tensor & ot
 static TypedSourceSlot LogicalXorInplaceFnSource("aten::logical_xor_", "flag_gems.logical_xor_", "900d2404c70128f9ed7323faa4979611a09d8d4c2f03bd410f653fd18459128e", "{\"abi\": \"900d2404c70128f9ed7323faa4979611a09d8d4c2f03bd410f653fd18459128e\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.logical_xor_\", \"op\": \"aten::logical_xor_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LogicalXorInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = LogicalXorInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.logical_xor_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2947,7 +2947,7 @@ at::Tensor & LogitOutKernelPython(const at::Tensor & self, ::std::optional<doubl
 static TypedSourceSlot LogitInplaceFnSource("aten::logit_", "flag_gems.logit_", "c295ecdcdd2216b01fa3e41c2ad10811af322e021dd50f248ac769e4204414e3", "{\"abi\": \"c295ecdcdd2216b01fa3e41c2ad10811af322e021dd50f248ac769e4204414e3\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"::std::optional<double>\"}], \"host\": \"flag_gems.logit_\", \"op\": \"aten::logit_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LogitInplaceKernelPython(at::Tensor & self, ::std::optional<double> eps) {
   auto result = LogitInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.logit_", {self, eps}); }, static_cast<const at::Tensor&>(self), static_cast<const ::std::optional<double>&>(eps));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -2989,14 +2989,14 @@ at::Tensor LtTensorKernelPython(const at::Tensor & self, const at::Tensor & othe
 static TypedSourceSlot LtInplaceScalarFnSource("aten::lt_.Scalar", "flag_gems.lt_scalar_", "89b7e61f5a8701b8c107176fb58df317c00778927f995c750affb08e8f45faf8", "{\"abi\": \"89b7e61f5a8701b8c107176fb58df317c00778927f995c750affb08e8f45faf8\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.lt_scalar_\", \"op\": \"aten::lt_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LtInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = LtInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.lt_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot LtInplaceTensorFnSource("aten::lt_.Tensor", "flag_gems.lt_", "462f7eafc95edd39f2310f52b31297826642c9e1eee06670f54727e4c197f867", "{\"abi\": \"462f7eafc95edd39f2310f52b31297826642c9e1eee06670f54727e4c197f867\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.lt_\", \"op\": \"aten::lt_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & LtInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = LtInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.lt_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3012,9 +3012,9 @@ static TypedSourceSlot LuUnpackFnSource("aten::lu_unpack", "flag_gems.lu_unpack"
 static TypedSourceSlot LuUnpackOutFnSource("aten::lu_unpack.out", "flag_gems.lu_unpack_out", "4f5dd43dba2d823192e244f02401f5314d794a2c1df4503147bbd64953b824cf", "{\"abi\": \"4f5dd43dba2d823192e244f02401f5314d794a2c1df4503147bbd64953b824cf\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"bool\"}, {\"keyword\": null, \"type\": \"bool\"}], \"host\": \"flag_gems.lu_unpack_out\", \"op\": \"aten::lu_unpack.out\", \"outputs\": 3, \"result_type\": \"std::vector<at::Tensor>\"}");
 ::std::tuple<at::Tensor &,at::Tensor &,at::Tensor &> LuUnpackOutKernelPython(const at::Tensor & LU_data, const at::Tensor & LU_pivots, bool unpack_data, bool unpack_pivots, at::Tensor & P, at::Tensor & L, at::Tensor & U) {
   auto result = LuUnpackOutFnSource.Call<std::vector<at::Tensor>>([&]() { return CallPythonOp_GenericTuple("flag_gems.lu_unpack_out", {LU_data, LU_pivots, unpack_data, unpack_pivots}, 3); }, static_cast<const at::Tensor&>(LU_data), static_cast<const at::Tensor&>(LU_pivots), static_cast<const bool&>(unpack_data), static_cast<const bool&>(unpack_pivots));
-  P.copy_(result[0]);
-  L.copy_(result[1]);
-  U.copy_(result[2]);
+  CopyIfDifferent(P, result[0]);
+  CopyIfDifferent(L, result[1]);
+  CopyIfDifferent(U, result[2]);
   return {P, L, U};
 }
 
@@ -3035,14 +3035,14 @@ at::Tensor MaskedFillTensorKernelPython(const at::Tensor & self, const at::Tenso
 static TypedSourceSlot MaskedFillInplaceScalarFnSource("aten::masked_fill_.Scalar", "flag_gems.masked_fill_", "5998bebe9b4f47a87fd5548150c3470274f7178d2bf28c0be0ff69d8b551b3b4", "{\"abi\": \"5998bebe9b4f47a87fd5548150c3470274f7178d2bf28c0be0ff69d8b551b3b4\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.masked_fill_\", \"op\": \"aten::masked_fill_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & MaskedFillInplaceScalarKernelPython(at::Tensor & self, const at::Tensor & mask, const at::Scalar & value) {
   auto result = MaskedFillInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.masked_fill_", {self, mask, value}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(mask), static_cast<const at::Scalar&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot MaskedFillInplaceTensorFnSource("aten::masked_fill_.Tensor", "flag_gems.masked_fill_", "992a6dd17ed49b761bf34efa6785117229c0a13f29e04f76a7b95f65922fb231", "{\"abi\": \"992a6dd17ed49b761bf34efa6785117229c0a13f29e04f76a7b95f65922fb231\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.masked_fill_\", \"op\": \"aten::masked_fill_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & MaskedFillInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & mask, const at::Tensor & value) {
   auto result = MaskedFillInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.masked_fill_", {self, mask, value}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(mask), static_cast<const at::Tensor&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3056,7 +3056,7 @@ at::Tensor MaskedScatterKernelPython(const at::Tensor & self, const at::Tensor &
 static TypedSourceSlot MaskedScatterInplaceFnSource("aten::masked_scatter_", "flag_gems.masked_scatter_", "6cab88bcf8ea35b59d01b065346ca836fe342c6a2e531b0b6d3a2bfd0a660de6", "{\"abi\": \"6cab88bcf8ea35b59d01b065346ca836fe342c6a2e531b0b6d3a2bfd0a660de6\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.masked_scatter_\", \"op\": \"aten::masked_scatter_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & MaskedScatterInplaceKernelPython(at::Tensor & self, const at::Tensor & mask, const at::Tensor & source) {
   auto result = MaskedScatterInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.masked_scatter_", {self, mask, source}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(mask), static_cast<const at::Tensor&>(source));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3225,7 +3225,7 @@ at::Tensor MishKernelPython(const at::Tensor & self) {
 static TypedSourceSlot MishInplaceFnSource("aten::mish_", "flag_gems.mish_", "2d5b0b0cbbea3005e4c61b5ed8301c2b0bf226ab6b9ebbd8d1bb141a9796d344", "{\"abi\": \"2d5b0b0cbbea3005e4c61b5ed8301c2b0bf226ab6b9ebbd8d1bb141a9796d344\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.mish_\", \"op\": \"aten::mish_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & MishInplaceKernelPython(at::Tensor & self) {
   auto result = MishInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.mish_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3280,7 +3280,7 @@ at::Tensor MulTensorKernelPython(const at::Tensor & self, const at::Tensor & oth
 static TypedSourceSlot MulInplaceTensorFnSource("aten::mul_.Tensor", "flag_gems.mul_", "708efc069404cc6bfa86001a552a2168f02d2d0754a679be142902537651a97b", "{\"abi\": \"708efc069404cc6bfa86001a552a2168f02d2d0754a679be142902537651a97b\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.mul_\", \"op\": \"aten::mul_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & MulInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = MulInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.mul_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3308,7 +3308,7 @@ at::Tensor NanToNumKernelPython(const at::Tensor & self, ::std::optional<double>
 static TypedSourceSlot NanToNumInplaceFnSource("aten::nan_to_num_", "flag_gems.nan_to_num_", "ed5072c249d5478431df57503a3db1c6e3bdfdca0e032d4588fda907e10b4712", "{\"abi\": \"ed5072c249d5478431df57503a3db1c6e3bdfdca0e032d4588fda907e10b4712\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"::std::optional<double>\"}, {\"keyword\": null, \"type\": \"::std::optional<double>\"}, {\"keyword\": null, \"type\": \"::std::optional<double>\"}], \"host\": \"flag_gems.nan_to_num_\", \"op\": \"aten::nan_to_num_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & NanToNumInplaceKernelPython(at::Tensor & self, ::std::optional<double> nan, ::std::optional<double> posinf, ::std::optional<double> neginf) {
   auto result = NanToNumInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.nan_to_num_", {self, nan, posinf, neginf}); }, static_cast<const at::Tensor&>(self), static_cast<const ::std::optional<double>&>(nan), static_cast<const ::std::optional<double>&>(posinf), static_cast<const ::std::optional<double>&>(neginf));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3349,7 +3349,7 @@ at::Tensor NansumKernelPython(const at::Tensor & self, at::OptionalIntArrayRef d
 static TypedSourceSlot NansumOutFnSource("aten::nansum.out", "flag_gems.nansum_out", "4d7df7dceb98a2cc2a21fa4b97f5bb7a86d18805f946ec9fadd8ab521fcbf423", "{\"abi\": \"4d7df7dceb98a2cc2a21fa4b97f5bb7a86d18805f946ec9fadd8ab521fcbf423\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::OptionalIntArrayRef\"}, {\"keyword\": null, \"type\": \"bool\"}, {\"keyword\": \"dtype\", \"type\": \"::std::optional<at::ScalarType>\"}], \"host\": \"flag_gems.nansum_out\", \"op\": \"aten::nansum.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & NansumOutKernelPython(const at::Tensor & self, at::OptionalIntArrayRef dim, bool keepdim, ::std::optional<at::ScalarType> dtype, at::Tensor & out) {
   auto result = NansumOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.nansum_out", {self, dim, keepdim}, {PyKwarg{"dtype", dtype.has_value() ? c10::IValue(static_cast<int64_t>(*dtype)) : c10::IValue(), /*is_dtype=*/true, /*is_none=*/!dtype.has_value()}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::OptionalIntArrayRef&>(dim), static_cast<const bool&>(keepdim), static_cast<const ::std::optional<at::ScalarType>&>(dtype));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -3441,14 +3441,14 @@ at::Tensor NeTensorKernelPython(const at::Tensor & self, const at::Tensor & othe
 static TypedSourceSlot NeInplaceScalarFnSource("aten::ne_.Scalar", "flag_gems.not_equal_scalar_", "a7c5890e29dc513da3f9b295f47ca90e6904f6f1d345fdc78fad3f8b04d6810e", "{\"abi\": \"a7c5890e29dc513da3f9b295f47ca90e6904f6f1d345fdc78fad3f8b04d6810e\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.not_equal_scalar_\", \"op\": \"aten::ne_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & NeInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = NeInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.not_equal_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot NeInplaceTensorFnSource("aten::ne_.Tensor", "flag_gems.not_equal_", "1247a02a3aac526f2e00b06fcee96a7a6beecfcc7c626339c345c292c874457a", "{\"abi\": \"1247a02a3aac526f2e00b06fcee96a7a6beecfcc7c626339c345c292c874457a\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.not_equal_\", \"op\": \"aten::ne_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & NeInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = NeInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.not_equal_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3462,7 +3462,7 @@ at::Tensor NegKernelPython(const at::Tensor & self) {
 static TypedSourceSlot NegInplaceFnSource("aten::neg_", "flag_gems.neg_", "fa13561a315903cf405196046d5c9b827d3feadeb15abbb5d0ffc065f894206b", "{\"abi\": \"fa13561a315903cf405196046d5c9b827d3feadeb15abbb5d0ffc065f894206b\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.neg_\", \"op\": \"aten::neg_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & NegInplaceKernelPython(at::Tensor & self) {
   auto result = NegInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.neg_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3483,14 +3483,14 @@ at::Tensor NextafterKernelPython(const at::Tensor & self, const at::Tensor & oth
 static TypedSourceSlot NextafterOutFnSource("aten::nextafter.out", "flag_gems.nextafter", "949e166be514efce61f142f087724daee3167a4997dc442efa3a3526ca1d1070", "{\"abi\": \"949e166be514efce61f142f087724daee3167a4997dc442efa3a3526ca1d1070\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.nextafter\", \"op\": \"aten::nextafter.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & NextafterOutKernelPython(const at::Tensor & self, const at::Tensor & other, at::Tensor & out) {
   auto result = NextafterOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.nextafter", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot NextafterInplaceFnSource("aten::nextafter_", "flag_gems.nextafter_", "e5e4cbcbfc166a031ffb1e3b8563e1fd8892e34f6c0f209c971e5f26a8ad93d1", "{\"abi\": \"e5e4cbcbfc166a031ffb1e3b8563e1fd8892e34f6c0f209c971e5f26a8ad93d1\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.nextafter_\", \"op\": \"aten::nextafter_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & NextafterInplaceKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = NextafterInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.nextafter_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3602,7 +3602,7 @@ at::Tensor & PolygammaOutKernelPython(int64_t n, const at::Tensor & self, at::Te
 static TypedSourceSlot PolygammaInplaceFnSource("aten::polygamma_", "flag_gems.polygamma_", "580b1b89b5fa1b2d054ff45cf942e826c0de26638ba9666cf9974fafd9d644f6", "{\"abi\": \"580b1b89b5fa1b2d054ff45cf942e826c0de26638ba9666cf9974fafd9d644f6\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}], \"host\": \"flag_gems.polygamma_\", \"op\": \"aten::polygamma_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & PolygammaInplaceKernelPython(at::Tensor & self, int64_t n) {
   auto result = PolygammaInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.polygamma_", {self, n}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(n));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3635,14 +3635,14 @@ at::Tensor PowTensorTensorKernelPython(const at::Tensor & self, const at::Tensor
 static TypedSourceSlot PowInplaceScalarFnSource("aten::pow_.Scalar", "flag_gems.pow_tensor_scalar_", "646e1b8b5437f4721842ce241d723005c22299bb0caa12ea56477adca26d7ae1", "{\"abi\": \"646e1b8b5437f4721842ce241d723005c22299bb0caa12ea56477adca26d7ae1\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.pow_tensor_scalar_\", \"op\": \"aten::pow_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & PowInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & exponent) {
   auto result = PowInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.pow_tensor_scalar_", {self, exponent}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(exponent));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot PowInplaceTensorFnSource("aten::pow_.Tensor", "flag_gems.pow_tensor_tensor_", "0a7cbab90661e048d6c0be4a387d81168c3d7e423248c31bb4fcf2b7ded1af70", "{\"abi\": \"0a7cbab90661e048d6c0be4a387d81168c3d7e423248c31bb4fcf2b7ded1af70\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.pow_tensor_tensor_\", \"op\": \"aten::pow_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & PowInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & exponent) {
   auto result = PowInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.pow_tensor_tensor_", {self, exponent}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(exponent));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3670,7 +3670,7 @@ at::Tensor Rad2degKernelPython(const at::Tensor & self) {
 static TypedSourceSlot Rad2degInplaceFnSource("aten::rad2deg_", "flag_gems.rad2deg_", "5f194778a8db826efd10449b06f8e56c38f70d852345b93ea9c80129e2b9fa45", "{\"abi\": \"5f194778a8db826efd10449b06f8e56c38f70d852345b93ea9c80129e2b9fa45\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.rad2deg_\", \"op\": \"aten::rad2deg_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & Rad2degInplaceKernelPython(at::Tensor & self) {
   auto result = Rad2degInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.rad2deg_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3740,7 +3740,7 @@ at::Tensor ReciprocalKernelPython(const at::Tensor & self) {
 static TypedSourceSlot ReciprocalInplaceFnSource("aten::reciprocal_", "flag_gems.reciprocal_", "05b21e332f874d8155ee5cefe4c1a539af2dc5e3d418d491163383b7ab3427c9", "{\"abi\": \"05b21e332f874d8155ee5cefe4c1a539af2dc5e3d418d491163383b7ab3427c9\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.reciprocal_\", \"op\": \"aten::reciprocal_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ReciprocalInplaceKernelPython(at::Tensor & self) {
   auto result = ReciprocalInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.reciprocal_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3794,7 +3794,7 @@ at::Tensor ReflectionPad3dKernelPython(const at::Tensor & self, at::IntArrayRef 
 static TypedSourceSlot ReflectionPad3dOutFnSource("aten::reflection_pad3d.out", "flag_gems.reflection_pad3d", "7d968b37a980b45e014ce66a316829ba29b781c78f25c459cdf7d3a2998c36ac", "{\"abi\": \"7d968b37a980b45e014ce66a316829ba29b781c78f25c459cdf7d3a2998c36ac\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::IntArrayRef\"}], \"host\": \"flag_gems.reflection_pad3d\", \"op\": \"aten::reflection_pad3d.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ReflectionPad3dOutKernelPython(const at::Tensor & self, at::IntArrayRef padding, at::Tensor & out) {
   auto result = ReflectionPad3dOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.reflection_pad3d", {self, padding}); }, static_cast<const at::Tensor&>(self), static_cast<const at::IntArrayRef&>(padding));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -3815,7 +3815,7 @@ at::Tensor ReluKernelPython(const at::Tensor & self) {
 static TypedSourceSlot ReluInplaceFnSource("aten::relu_", "flag_gems.relu_", "bd639069d479f041a09607de640504dd403f5c677004daecc895eb00a2c66d63", "{\"abi\": \"bd639069d479f041a09607de640504dd403f5c677004daecc895eb00a2c66d63\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.relu_\", \"op\": \"aten::relu_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ReluInplaceKernelPython(at::Tensor & self) {
   auto result = ReluInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.relu_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3843,14 +3843,14 @@ at::Tensor RemainderTensorKernelPython(const at::Tensor & self, const at::Tensor
 static TypedSourceSlot RemainderInplaceScalarFnSource("aten::remainder_.Scalar", "flag_gems.remainder_", "bbd90a4aa6c03e270223be5e5535e7305111c5ec318fd8ca14a4338af444d661", "{\"abi\": \"bbd90a4aa6c03e270223be5e5535e7305111c5ec318fd8ca14a4338af444d661\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.remainder_\", \"op\": \"aten::remainder_.Scalar\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & RemainderInplaceScalarKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = RemainderInplaceScalarFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.remainder_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot RemainderInplaceTensorFnSource("aten::remainder_.Tensor", "flag_gems.remainder_", "09aa0c768c959350055ba2745428856dec1aca36bea7886caeb70427d545ca02", "{\"abi\": \"09aa0c768c959350055ba2745428856dec1aca36bea7886caeb70427d545ca02\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.remainder_\", \"op\": \"aten::remainder_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & RemainderInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = RemainderInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.remainder_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3864,7 +3864,7 @@ at::Tensor RenormKernelPython(const at::Tensor & self, const at::Scalar & p, int
 static TypedSourceSlot RenormInplaceFnSource("aten::renorm_", "flag_gems.renorm_", "686e33920f031a89ffbce174c26f44ff98cf94c650479fa59231e299196c6c22", "{\"abi\": \"686e33920f031a89ffbce174c26f44ff98cf94c650479fa59231e299196c6c22\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.renorm_\", \"op\": \"aten::renorm_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & RenormInplaceKernelPython(at::Tensor & self, const at::Scalar & p, int64_t dim, const at::Scalar & maxnorm) {
   auto result = RenormInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.renorm_", {self, p, dim, maxnorm}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(p), static_cast<const int64_t&>(dim), static_cast<const at::Scalar&>(maxnorm));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3952,14 +3952,14 @@ at::Tensor RoundKernelPython(const at::Tensor & self) {
 static TypedSourceSlot RoundOutFnSource("aten::round.out", "flag_gems.round_out", "5a3f56f110b1d47e9af84aae0f37c85f03787af23b31ea3ad8b38ab19ab8c16c", "{\"abi\": \"5a3f56f110b1d47e9af84aae0f37c85f03787af23b31ea3ad8b38ab19ab8c16c\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.round_out\", \"op\": \"aten::round.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & RoundOutKernelPython(const at::Tensor & self, at::Tensor & out) {
   auto result = RoundOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.round_out", {self}); }, static_cast<const at::Tensor&>(self));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot RoundInplaceFnSource("aten::round_", "flag_gems.round_", "b28c7c4eeda4c2f0b317bb1855a6f9d3c8cd5d6e71c9f6752d8ba1d73cf9d989", "{\"abi\": \"b28c7c4eeda4c2f0b317bb1855a6f9d3c8cd5d6e71c9f6752d8ba1d73cf9d989\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.round_\", \"op\": \"aten::round_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & RoundInplaceKernelPython(at::Tensor & self) {
   auto result = RoundInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.round_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -3980,7 +3980,7 @@ at::Tensor RsqrtKernelPython(const at::Tensor & self) {
 static TypedSourceSlot RsqrtInplaceFnSource("aten::rsqrt_", "flag_gems.rsqrt_", "e7ef96947c2fac162c293a857a6387bfdcc3a7be242a03a755c057e58f8e182d", "{\"abi\": \"e7ef96947c2fac162c293a857a6387bfdcc3a7be242a03a755c057e58f8e182d\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.rsqrt_\", \"op\": \"aten::rsqrt_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & RsqrtInplaceKernelPython(at::Tensor & self) {
   auto result = RsqrtInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.rsqrt_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4022,14 +4022,14 @@ at::Tensor ScatterSrcKernelPython(const at::Tensor & self, int64_t dim, const at
 static TypedSourceSlot ScatterInplaceReduceFnSource("aten::scatter_.reduce", "flag_gems.scatter_", "bb2fbc4906e5f3c5b0d508c3cdec307ba8d5eb76c7bb90e03b4e281bc7c847e7", "{\"abi\": \"bb2fbc4906e5f3c5b0d508c3cdec307ba8d5eb76c7bb90e03b4e281bc7c847e7\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"c10::string_view\"}], \"host\": \"flag_gems.scatter_\", \"op\": \"aten::scatter_.reduce\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ScatterInplaceReduceKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & src, c10::string_view reduce) {
   auto result = ScatterInplaceReduceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.scatter_", {self, dim, index, src, reduce}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(src), static_cast<const c10::string_view&>(reduce));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot ScatterInplaceSrcFnSource("aten::scatter_.src", "flag_gems.scatter_", "ad87dd534263a5161964c188ec28b5292c245c1c3ee2a40a38a20dae19bfa5c2", "{\"abi\": \"ad87dd534263a5161964c188ec28b5292c245c1c3ee2a40a38a20dae19bfa5c2\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.scatter_\", \"op\": \"aten::scatter_.src\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ScatterInplaceSrcKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & src) {
   auto result = ScatterInplaceSrcFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.scatter_", {self, dim, index, src}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(src));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4043,7 +4043,7 @@ at::Tensor ScatterAddKernelPython(const at::Tensor & self, int64_t dim, const at
 static TypedSourceSlot ScatterAddInplaceFnSource("aten::scatter_add_", "flag_gems.scatter_add_", "577b4d62d45b26437fbf27c5f461a528c2f93240ba68e804a3e90bb69ae47dd1", "{\"abi\": \"577b4d62d45b26437fbf27c5f461a528c2f93240ba68e804a3e90bb69ae47dd1\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.scatter_add_\", \"op\": \"aten::scatter_add_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ScatterAddInplaceKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & src) {
   auto result = ScatterAddInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.scatter_add_", {self, dim, index, src}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(src));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4057,14 +4057,14 @@ at::Tensor ScatterReduceTwoKernelPython(const at::Tensor & self, int64_t dim, co
 static TypedSourceSlot ScatterReduceTwoOutFnSource("aten::scatter_reduce.two_out", "flag_gems.scatter_reduce_out", "7dcd9dae92ead3eaecada75fc9412b5e3ac6f6598b8f6302210501ba87a537ce", "{\"abi\": \"7dcd9dae92ead3eaecada75fc9412b5e3ac6f6598b8f6302210501ba87a537ce\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"c10::string_view\"}, {\"keyword\": \"include_self\", \"type\": \"bool\"}], \"host\": \"flag_gems.scatter_reduce_out\", \"op\": \"aten::scatter_reduce.two_out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ScatterReduceTwoOutKernelPython(const at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & src, c10::string_view reduce, bool include_self, at::Tensor & out) {
   auto result = ScatterReduceTwoOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.scatter_reduce_out", {self, dim, index, src, reduce}, {PyKwarg{"include_self", include_self}}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(src), static_cast<const c10::string_view&>(reduce), static_cast<const bool&>(include_self));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot ScatterReduceInplaceTwoFnSource("aten::scatter_reduce_.two", "flag_gems.scatter_reduce_", "1bfe528f11fc01cf0279afa0e66520655565930962cd0346f013958a58fc043e", "{\"abi\": \"1bfe528f11fc01cf0279afa0e66520655565930962cd0346f013958a58fc043e\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"c10::string_view\"}, {\"keyword\": \"include_self\", \"type\": \"bool\"}], \"host\": \"flag_gems.scatter_reduce_\", \"op\": \"aten::scatter_reduce_.two\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ScatterReduceInplaceTwoKernelPython(at::Tensor & self, int64_t dim, const at::Tensor & index, const at::Tensor & src, c10::string_view reduce, bool include_self) {
   auto result = ScatterReduceInplaceTwoFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.scatter_reduce_", {self, dim, index, src, reduce}, {PyKwarg{"include_self", include_self}}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim), static_cast<const at::Tensor&>(index), static_cast<const at::Tensor&>(src), static_cast<const c10::string_view&>(reduce), static_cast<const bool&>(include_self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4084,7 +4084,7 @@ at::Tensor & SgnOutKernelPython(const at::Tensor & self, at::Tensor & out) {
 static TypedSourceSlot SgnInplaceFnSource("aten::sgn_", "flag_gems.sgn_", "7db99000e8e19e2d7dbcb63c60174202e45b9b4553cbf9c17deb1cb1b59ee12b", "{\"abi\": \"7db99000e8e19e2d7dbcb63c60174202e45b9b4553cbf9c17deb1cb1b59ee12b\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.sgn_\", \"op\": \"aten::sgn_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SgnInplaceKernelPython(at::Tensor & self) {
   auto result = SgnInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.sgn_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4098,7 +4098,7 @@ at::Tensor SigmoidKernelPython(const at::Tensor & self) {
 static TypedSourceSlot SigmoidInplaceFnSource("aten::sigmoid_", "flag_gems.sigmoid_", "0c3441beb5a1d8478d486697f1a2ae0e2c11972605bcb999621d7058912b848f", "{\"abi\": \"0c3441beb5a1d8478d486697f1a2ae0e2c11972605bcb999621d7058912b848f\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.sigmoid_\", \"op\": \"aten::sigmoid_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SigmoidInplaceKernelPython(at::Tensor & self) {
   auto result = SigmoidInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.sigmoid_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4132,7 +4132,7 @@ at::Tensor SignbitKernelPython(const at::Tensor & self) {
 static TypedSourceSlot SignbitOutFnSource("aten::signbit.out", "flag_gems.signbit_out", "02a5f402a1031ed900dfdc955e8c6265c9ba6a03f89183347e0e23b90dc8611f", "{\"abi\": \"02a5f402a1031ed900dfdc955e8c6265c9ba6a03f89183347e0e23b90dc8611f\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.signbit_out\", \"op\": \"aten::signbit.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SignbitOutKernelPython(const at::Tensor & self, at::Tensor & out) {
   auto result = SignbitOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.signbit_out", {self}); }, static_cast<const at::Tensor&>(self));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -4146,7 +4146,7 @@ at::Tensor SiluKernelPython(const at::Tensor & self) {
 static TypedSourceSlot SiluInplaceFnSource("aten::silu_", "flag_gems.silu_", "485be0775946e5e2a1ef62379d70171363f03825852e127546a64032f8720116", "{\"abi\": \"485be0775946e5e2a1ef62379d70171363f03825852e127546a64032f8720116\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.silu_\", \"op\": \"aten::silu_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SiluInplaceKernelPython(at::Tensor & self) {
   auto result = SiluInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.silu_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4167,7 +4167,7 @@ at::Tensor SinKernelPython(const at::Tensor & self) {
 static TypedSourceSlot SinInplaceFnSource("aten::sin_", "flag_gems.sin_", "4073d782750e4031b7fcc97144bb033b96b34239260ebe5d652392fe031faf67", "{\"abi\": \"4073d782750e4031b7fcc97144bb033b96b34239260ebe5d652392fe031faf67\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.sin_\", \"op\": \"aten::sin_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SinInplaceKernelPython(at::Tensor & self) {
   auto result = SinInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.sin_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4181,7 +4181,7 @@ at::Tensor SincKernelPython(const at::Tensor & self) {
 static TypedSourceSlot SincInplaceFnSource("aten::sinc_", "flag_gems.sinc_", "f90d50b4289b4a7205843acd945f6045abc8f69b2c84619ba3043c71fb64bb5e", "{\"abi\": \"f90d50b4289b4a7205843acd945f6045abc8f69b2c84619ba3043c71fb64bb5e\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.sinc_\", \"op\": \"aten::sinc_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SincInplaceKernelPython(at::Tensor & self) {
   auto result = SincInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.sinc_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4195,7 +4195,7 @@ at::Tensor SinhKernelPython(const at::Tensor & self) {
 static TypedSourceSlot SinhInplaceFnSource("aten::sinh_", "flag_gems.sinh_", "ee8f6f3a60f1ebeef8c79c049634f25f2ff182d024ce38091b1a38bdf9e39990", "{\"abi\": \"ee8f6f3a60f1ebeef8c79c049634f25f2ff182d024ce38091b1a38bdf9e39990\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.sinh_\", \"op\": \"aten::sinh_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SinhInplaceKernelPython(at::Tensor & self) {
   auto result = SinhInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.sinh_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4303,7 +4303,7 @@ at::Tensor SpecialAiryAiKernelPython(const at::Tensor & x) {
 static TypedSourceSlot SpecialAiryAiOutFnSource("aten::special_airy_ai.out", "flag_gems.special_airy_ai_out", "534e00f3b88fcfa3f143f6a163a23e8b468082b374feadf4b272f4ee151c6c7a", "{\"abi\": \"534e00f3b88fcfa3f143f6a163a23e8b468082b374feadf4b272f4ee151c6c7a\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.special_airy_ai_out\", \"op\": \"aten::special_airy_ai.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SpecialAiryAiOutKernelPython(const at::Tensor & x, at::Tensor & out) {
   auto result = SpecialAiryAiOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.special_airy_ai_out", {x}); }, static_cast<const at::Tensor&>(x));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
@@ -4547,7 +4547,7 @@ at::Tensor SqrtKernelPython(const at::Tensor & self) {
 static TypedSourceSlot SqrtInplaceFnSource("aten::sqrt_", "flag_gems.sqrt_", "44a1a53c7591a909be7e2cedd804ec0cf6d4c07bc67342d6b0ae523a26eaaa44", "{\"abi\": \"44a1a53c7591a909be7e2cedd804ec0cf6d4c07bc67342d6b0ae523a26eaaa44\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.sqrt_\", \"op\": \"aten::sqrt_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SqrtInplaceKernelPython(at::Tensor & self) {
   auto result = SqrtInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.sqrt_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4568,7 +4568,7 @@ at::Tensor SubTensorKernelPython(const at::Tensor & self, const at::Tensor & oth
 static TypedSourceSlot SubInplaceTensorFnSource("aten::sub_.Tensor", "flag_gems.sub_", "d0c0af47b2d8c090bd45a6e413efdebc0c3681a08d7e95c05cd1d47c8cd7716e", "{\"abi\": \"d0c0af47b2d8c090bd45a6e413efdebc0c3681a08d7e95c05cd1d47c8cd7716e\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": \"alpha\", \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.sub_\", \"op\": \"aten::sub_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & SubInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other, const at::Scalar & alpha) {
   auto result = SubInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_GenericKw("flag_gems.sub_", {self, other}, {PyKwarg{"alpha", alpha}}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other), static_cast<const at::Scalar&>(alpha));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4621,7 +4621,7 @@ at::Tensor TanKernelPython(const at::Tensor & self) {
 static TypedSourceSlot TanInplaceFnSource("aten::tan_", "flag_gems.tan_", "219e630c43123d13d3e1183a341c7904df6a329cccccc86257398d11a5a8a714", "{\"abi\": \"219e630c43123d13d3e1183a341c7904df6a329cccccc86257398d11a5a8a714\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.tan_\", \"op\": \"aten::tan_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & TanInplaceKernelPython(at::Tensor & self) {
   auto result = TanInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.tan_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4635,7 +4635,7 @@ at::Tensor TanhKernelPython(const at::Tensor & self) {
 static TypedSourceSlot TanhInplaceFnSource("aten::tanh_", "flag_gems.tanh_", "aba6c32feb9a271515376f2505fbf65c657bc52d0d92eef9543f4ef7345aaa91", "{\"abi\": \"aba6c32feb9a271515376f2505fbf65c657bc52d0d92eef9543f4ef7345aaa91\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.tanh_\", \"op\": \"aten::tanh_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & TanhInplaceKernelPython(at::Tensor & self) {
   auto result = TanhInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.tanh_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4656,7 +4656,7 @@ at::Tensor ThresholdKernelPython(const at::Tensor & self, const at::Scalar & thr
 static TypedSourceSlot ThresholdInplaceFnSource("aten::threshold_", "flag_gems.threshold_", "5a7e485ce83438ad7a8aa108d98df66e7d1d4292315e4a0b8471848d5e4e4214", "{\"abi\": \"5a7e485ce83438ad7a8aa108d98df66e7d1d4292315e4a0b8471848d5e4e4214\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.threshold_\", \"op\": \"aten::threshold_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ThresholdInplaceKernelPython(at::Tensor & self, const at::Scalar & threshold, const at::Scalar & value) {
   auto result = ThresholdInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.threshold_", {self, threshold, value}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(threshold), static_cast<const at::Scalar&>(value));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4702,14 +4702,14 @@ at::Tensor TrilKernelPython(const at::Tensor & self, int64_t diagonal) {
 static TypedSourceSlot TrilOutFnSource("aten::tril.out", "flag_gems.tril_out", "71946a90e3944af62f536446b46f7620babf7cce2e6e35b809483fd341aa729e", "{\"abi\": \"71946a90e3944af62f536446b46f7620babf7cce2e6e35b809483fd341aa729e\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}], \"host\": \"flag_gems.tril_out\", \"op\": \"aten::tril.out\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & TrilOutKernelPython(const at::Tensor & self, int64_t diagonal, at::Tensor & out) {
   auto result = TrilOutFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.tril_out", {self, diagonal}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(diagonal));
-  out.copy_(result);
+  CopyIfDifferent(out, result);
   return out;
 }
 
 static TypedSourceSlot TrilInplaceFnSource("aten::tril_", "flag_gems.tril_", "6e682645882b2ec90ffb1a8b13784dcb014e82b59fba12411dce7e59ef6e0ca7", "{\"abi\": \"6e682645882b2ec90ffb1a8b13784dcb014e82b59fba12411dce7e59ef6e0ca7\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}], \"host\": \"flag_gems.tril_\", \"op\": \"aten::tril_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & TrilInplaceKernelPython(at::Tensor & self, int64_t diagonal) {
   auto result = TrilInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.tril_", {self, diagonal}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(diagonal));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4723,7 +4723,7 @@ at::Tensor TriuKernelPython(const at::Tensor & self, int64_t diagonal) {
 static TypedSourceSlot TriuInplaceFnSource("aten::triu_", "flag_gems.triu_", "826c94f82199efae156c22b629ba3eb62951d37b117c6f844201a3ff6c5de619", "{\"abi\": \"826c94f82199efae156c22b629ba3eb62951d37b117c6f844201a3ff6c5de619\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}], \"host\": \"flag_gems.triu_\", \"op\": \"aten::triu_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & TriuInplaceKernelPython(at::Tensor & self, int64_t diagonal) {
   auto result = TriuInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.triu_", {self, diagonal}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(diagonal));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4737,7 +4737,7 @@ at::Tensor TruncKernelPython(const at::Tensor & self) {
 static TypedSourceSlot TruncInplaceFnSource("aten::trunc_", "flag_gems.trunc_", "35743ade79063be0a7e42d75456aa3129538a826d803aa00d646fbee1c717bd0", "{\"abi\": \"35743ade79063be0a7e42d75456aa3129538a826d803aa00d646fbee1c717bd0\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.trunc_\", \"op\": \"aten::trunc_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & TruncInplaceKernelPython(at::Tensor & self) {
   auto result = TruncInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.trunc_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4753,12 +4753,12 @@ at::Tensor & UniformInplaceKernelPython(at::Tensor & self, double from, double t
 #if defined(USE_DCU)
   if (generator.has_value() && generator->defined()) {
     auto result = CallPythonOp_RandomInplace("flag_gems.uniform_", {self, from, to}, generator);
-    self.copy_(result);
+    CopyIfDifferent(self, result);
     return self;
   }
 #endif
   auto result = UniformInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_RandomInplace("flag_gems.uniform_", {self, from, to}); }, static_cast<const at::Tensor&>(self), static_cast<const double&>(from), static_cast<const double&>(to));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4793,7 +4793,7 @@ at::Tensor UnsqueezeKernelPython(const at::Tensor & self, int64_t dim) {
 static TypedSourceSlot UnsqueezeInplaceFnSource("aten::unsqueeze_", "flag_gems.unsqueeze_", "12a44eeac8ee93064c5645069d7c30cabcb24a8d8c7de788f5380fcfa75729c9", "{\"abi\": \"12a44eeac8ee93064c5645069d7c30cabcb24a8d8c7de788f5380fcfa75729c9\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"int64_t\"}], \"host\": \"flag_gems.unsqueeze_\", \"op\": \"aten::unsqueeze_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & UnsqueezeInplaceKernelPython(at::Tensor & self, int64_t dim) {
   auto result = UnsqueezeInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.unsqueeze_", {self, dim}); }, static_cast<const at::Tensor&>(self), static_cast<const int64_t&>(dim));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
@@ -4909,21 +4909,21 @@ at::Tensor XlogyTensorKernelPython(const at::Tensor & self, const at::Tensor & o
 static TypedSourceSlot XlogyInplaceScalarOtherFnSource("aten::xlogy_.Scalar_Other", "flag_gems.xlogy_tensor_scalar_", "98bc860272cfd085c92f4a47cef742627ccac6e8e37d30d969b6df14cafebac6", "{\"abi\": \"98bc860272cfd085c92f4a47cef742627ccac6e8e37d30d969b6df14cafebac6\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Scalar\"}], \"host\": \"flag_gems.xlogy_tensor_scalar_\", \"op\": \"aten::xlogy_.Scalar_Other\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & XlogyInplaceScalarOtherKernelPython(at::Tensor & self, const at::Scalar & other) {
   auto result = XlogyInplaceScalarOtherFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.xlogy_tensor_scalar_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Scalar&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot XlogyInplaceTensorFnSource("aten::xlogy_.Tensor", "flag_gems.xlogy_", "d0c772b78347396cffd925f26bfa8c068adddfa3f1dace90b55fdaa7ad2da6af", "{\"abi\": \"d0c772b78347396cffd925f26bfa8c068adddfa3f1dace90b55fdaa7ad2da6af\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}, {\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.xlogy_\", \"op\": \"aten::xlogy_.Tensor\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & XlogyInplaceTensorKernelPython(at::Tensor & self, const at::Tensor & other) {
   auto result = XlogyInplaceTensorFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.xlogy_", {self, other}); }, static_cast<const at::Tensor&>(self), static_cast<const at::Tensor&>(other));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 
 static TypedSourceSlot ZeroInplaceFnSource("aten::zero_", "flag_gems.zero_", "a3d9de42982b9569f962739a097f8e9a4711621f4375de5532eb264328e77274", "{\"abi\": \"a3d9de42982b9569f962739a097f8e9a4711621f4375de5532eb264328e77274\", \"arguments\": [{\"keyword\": null, \"type\": \"at::Tensor\"}], \"host\": \"flag_gems.zero_\", \"op\": \"aten::zero_\", \"outputs\": 1, \"result_type\": \"at::Tensor\"}");
 at::Tensor & ZeroInplaceKernelPython(at::Tensor & self) {
   auto result = ZeroInplaceFnSource.Call<at::Tensor>([&]() { return CallPythonOp_Generic("flag_gems.zero_", {self}); }, static_cast<const at::Tensor&>(self));
-  self.copy_(result);
+  CopyIfDifferent(self, result);
   return self;
 }
 

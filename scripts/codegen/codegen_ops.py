@@ -1525,7 +1525,7 @@ def gen_flaggems_python_kernel(
             f'CallPythonOp_RandomInplace("{gems_func}", {pos_init})',
             [(n, n) for n in pos_names],
         )
-        body = f"  auto result = {call};\n  {self_name}.copy_(result);{ret_line}"
+        body = f"  auto result = {call};\n  CopyIfDifferent({self_name}, result);{ret_line}"
         prelude = ""
         if op == "uniform_":
             # The Hygon RNG bridge honors the explicit keyword. The typed source
@@ -1534,7 +1534,7 @@ def gen_flaggems_python_kernel(
                 "#if defined(USE_DCU)\n"
                 "  if (generator.has_value() && generator->defined()) {\n"
                 f'    auto result = CallPythonOp_RandomInplace("{gems_func}", {pos_init}, generator);\n'
-                f"    {self_name}.copy_(result);\n"
+                f"    CopyIfDifferent({self_name}, result);\n"
                 f"    return {self_name};\n"
                 "  }\n"
                 "#endif\n"
@@ -1611,7 +1611,7 @@ def gen_flaggems_python_kernel(
     elif category == "inplace":
         self_name = passed_names[0]
         ret_line = "" if ret_type == "void" else f"\n  return {self_name};"
-        body = f"  auto result = {gen_call};\n  {self_name}.copy_(result);{ret_line}"
+        body = f"  auto result = {gen_call};\n  CopyIfDifferent({self_name}, result);{ret_line}"
     elif category == "tuple_return":
         n = ret_type.count(",") + 1  # ::std::tuple<a,b> -> 2
         unbox = "\n".join(f"  UnboxToFlagos(result[{i}]);" for i in range(n))
@@ -1622,7 +1622,7 @@ def gen_flaggems_python_kernel(
         if ret_type.startswith("::std::tuple"):
             n = len(out_names)
             copies = "\n".join(
-                f"  {out_names[i]}.copy_(result[{i}]);" for i in range(n)
+                f"  CopyIfDifferent({out_names[i]}, result[{i}]);" for i in range(n)
             )
             make = ", ".join(out_names)
             body = f"  auto result = {tuple_call(n)};\n{copies}\n  return {{{make}}};"
@@ -1630,7 +1630,7 @@ def gen_flaggems_python_kernel(
             out_name = out_names[0]
             body = (
                 f"  auto result = {gen_call};\n"
-                f"  {out_name}.copy_(result);\n"
+                f"  CopyIfDifferent({out_name}, result);\n"
                 f"  return {out_name};"
             )
     elif category == "out_variant_gemsout":

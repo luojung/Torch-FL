@@ -175,4 +175,23 @@ std::pair<uint64_t, uint64_t> GetFlagosPhiloxState(
 std::vector<at::Tensor> CallPythonOp_GenericTuple(
     const char* func_name, const std::vector<c10::IValue>& args, int64_t n);
 
+// Copy `src` into `dst` only when the Python op did not already mutate `dst`
+// in-place (same storage pointer, layout, dtype, and device). FlagGems in-place
+// ops mutate `self` directly and return it; skipping the redundant self-copy
+// avoids an unnecessary full-tensor DeviceToDevice transfer.
+inline void CopyIfDifferent(at::Tensor& dst, const at::Tensor& src) {
+  if (dst.is_same(src)) {
+    return;
+  }
+  if (dst.defined() && src.defined() &&
+      dst.device() == src.device() &&
+      dst.scalar_type() == src.scalar_type() &&
+      dst.sizes() == src.sizes() &&
+      dst.strides() == src.strides() &&
+      (dst.numel() == 0 || dst.data_ptr() == src.data_ptr())) {
+    return;
+  }
+  dst.copy_(src);
+}
+
 } // namespace at::native::flagos
