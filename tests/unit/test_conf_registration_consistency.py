@@ -773,9 +773,10 @@ def test_conf_route_counts_are_stable():
         # "Day-0 boxing confs"): what FlagGems does not cover -- including each
         # platform's measured triton gaps -- is `none` (cpu_fallback). The
         # boxing routes live in backends_<platform>_boxing.conf.
-        # 2026-12-24 (BW1101 / gfx938): 9 Tier-A + 2 E2E-clean Tier-B1 ops
-        # (div.Tensor, _fused_rms_norm) moved to flaggems (464 -> 475 flaggems).
-        "hygon": {"none": 1567, "flaggems": 475},
+        # 2026-12-28 (BW1101 / gfx938): +5 verified ops (scatter_add,
+        # scatter_add_, sub_.Tensor, div_.Tensor, bmm.out) moved to flaggems
+        # (475 -> 480 flaggems, 1567 -> 1562 none).
+        "hygon": {"none": 1562, "flaggems": 480},
         # embedding and embedding.out gained a native topsaten kernel and now
         # route to gcu instead of falling through to none; see
         # NATIVE_TRITON_GAPS in scripts/codegen/gen_vendor_confs.py.
