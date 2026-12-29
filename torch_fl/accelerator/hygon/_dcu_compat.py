@@ -572,6 +572,16 @@ def patch_torch_cuda_for_dcu() -> bool:
 
     def _current_device():
         try:
+            # Querying the current device before flagos is initialized (for
+            # example from Triton's HCU driver inside `import flag_gems` during
+            # `import torch_fl`) must not trigger C++ `device_lazy_init()` via
+            # `_C._get_device()`: that would both create a HIP context at import
+            # time and re-enter `flagos._lazy_init()` mid-import while
+            # `flag_gems` is only partially populated. Before initialization the
+            # active ordinal is 0.
+            is_init = getattr(torch.flagos, "is_initialized", None)
+            if callable(is_init) and not is_init():
+                return 0
             return torch.flagos.current_device()
         except Exception:
             return 0

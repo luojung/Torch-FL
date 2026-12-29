@@ -189,25 +189,37 @@ def patch_vector_norm(accelerator: str):
             return
         if not runtime.routes_to_flaggems():
             return
+        import flag_gems
         import flag_gems.ops as _gems_ops
 
-        # ``flag_gems.ops.__init__`` re-exports the function under the
-        # submodule's own name, so ``from flag_gems.ops import vector_norm``
-        # yields the *function* and ``getattr``-ing ``.vector_norm`` off it
-        # finds nothing. Take the defining module out of sys.modules instead.
+        # Resolve the backend-published name first (the one the C++ bridge
+        # calls, e.g. ``_hygon.ops.vector_norm.vector_norm``), plus upstream's
+        # defining module if different, matching ``patch_pow_scalar_square``.
+        candidates = []
+        resolved = getattr(flag_gems, "vector_norm", None)
+        if resolved is not None:
+            candidates.append(resolved)
         _gems_module = sys.modules.get("flag_gems.ops.vector_norm")
-        original = getattr(_gems_module, "vector_norm", None)
-        if original is None:
-            original = getattr(_gems_ops, "vector_norm", None)
-        if original is None or getattr(original, "_torch_fl_composite_l2", False):
+        upstream = getattr(_gems_module, "vector_norm", None)
+        if upstream is None:
+            upstream = getattr(_gems_ops, "vector_norm", None)
+        if upstream is not None and upstream is not resolved:
+            candidates.append(upstream)
+        if not candidates:
             return
-        wrapper = _flaggems_vector_norm_wrapper(original)
         # The C++ bridge resolves "flag_gems.vector_norm" once and caches the
         # callable, and every re-export above holds its own reference, so rebind
-        # every module that currently points at the original.
-        _rebind_flag_gems_name("vector_norm", original, wrapper)
-        if _gems_module is not None:
-            _gems_module.vector_norm = wrapper
+        # every module that currently points at each original.
+        for original in candidates:
+            if getattr(original, "_torch_fl_composite_l2", False):
+                continue
+            wrapper = _flaggems_vector_norm_wrapper(original)
+            _rebind_flag_gems_name("vector_norm", original, wrapper)
+            if (
+                _gems_module is not None
+                and getattr(_gems_module, "vector_norm", None) is original
+            ):
+                _gems_module.vector_norm = wrapper
     except Exception:
         pass
 
@@ -507,6 +519,11 @@ def patch_mean_last_dim(accelerator: str):
         if getattr(original, "_torch_fl_tiled_row_mean", False):
             return
         _gems_module = sys.modules.get(getattr(original, "__module__", ""))
+        if getattr(_gems_module, "_mean_last_dim_kernel", None) is not None:
+            # The vendor backend already ships a specialized last-dim reduction
+            # kernel (e.g. Hygon's gfx938 `_mean_last_dim_kernel`); do not
+            # shadow it with the older generic autotuned `mean_dim_kernel`.
+            return
         kernel = getattr(_gems_module, "mean_dim_kernel", None)
         if kernel is None:
             # Same re-export trap as the vector_norm patch: ``flag_gems.ops``

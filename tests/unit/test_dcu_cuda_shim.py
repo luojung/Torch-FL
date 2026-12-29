@@ -282,6 +282,27 @@ def test_set_device_reaches_the_flagos_runtime(shim):
     assert torch.cuda.current_device() == 3
 
 
+def test_current_device_skips_flagos_before_lazy_init(shim):
+    """Querying current_device() before flagos init must not trigger _lazy_init()."""
+    initialized = [False]
+    queried = []
+    shim.flagos.is_initialized = lambda: initialized[0]
+
+    def _current():
+        queried.append(1)
+        return 2
+
+    shim.flagos.current_device = _current
+    _dcu_compat.patch_torch_cuda_for_dcu()
+
+    assert torch.cuda.current_device() == 0
+    assert queried == []
+
+    initialized[0] = True
+    assert torch.cuda.current_device() == 2
+    assert queried == [1]
+
+
 @pytest.mark.parametrize(
     "device,expected",
     [

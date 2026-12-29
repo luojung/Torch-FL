@@ -85,6 +85,13 @@ def patch_philox(accelerator: str, flagos) -> None:
         # read ``flag_gems.vendor_name``, so ops that go through them (``cat``
         # among them) die with ``module 'flag_gems' has no attribute
         # 'vendor_name'``.
+        # Enable Triton's persisted autotune cache before ``import flag_gems``
+        # evaluates ``@triton.autotune`` decorators on measured builds (e.g.
+        # Hygon DCU); no-op elsewhere.
+        from . import autotune
+
+        autotune.enable_cache(accelerator)
+
         import flag_gems  # noqa: F401
         from flag_gems.utils import random_utils
 

@@ -555,10 +555,32 @@ def prepare_dispatch(accelerator: str):
             )
 
 
-def initialize(accelerator: str, cuda_alias_active: bool) -> None:
-    """Install compatibility for the device runtime after its first initialization."""
+_POST_IMPORT_PATCHED_MODULE = None
+
+
+def _flag_gems_import_in_progress() -> bool:
+    """Whether ``flag_gems`` is currently halfway through its top-level import.
+
+    ``import flag_gems`` can re-enter ``torch.flagos._lazy_init()`` on the same
+    thread before ``flag_gems/__init__.py`` has finished importing
+    ``flag_gems.ops``/``flag_gems.utils`` and running ``SpecOpRegistrar.apply()``
+    (for example on Hygon DCU when ``flag_gems/runtime/__init__.py`` constructs
+    ``TunedConfigLoader`` and asks Triton's HCU driver for ``current_device()``
+    -> ``_C._get_device()``). Running post-import patches during that re-entrant
+    window silently skips them or lets ``SpecOpRegistrar.apply()`` overwrite
+    their bindings moments later.
+    """
+    mod = sys.modules.get("flag_gems")
+    if mod is None:
+        return False
+    spec = getattr(mod, "__spec__", None)
+    return bool(getattr(spec, "_initializing", False))
+
+
+def prepare_pre_import(accelerator: str, cuda_alias_active: bool) -> None:
+    """Install Triton/FlagTree hooks that must precede ``import flag_gems``."""
     from .. import triton
-    from . import autotune, launch, ops
+    from . import autotune
 
     # Before FlagGems is importable, Triton has to agree with torch_fl on which
     # accelerator owns this process: triton's driver factory refuses to resolve
@@ -587,24 +609,31 @@ def initialize(accelerator: str, cuda_alias_active: bool) -> None:
 
     # FlagGems' autotuned kernels ask Triton for their config on the first call
     # of every process, and Triton's persisted autotune cache is off by default.
-    # The knob is read when the @triton.autotune decorators run, i.e. while the
-    # import below executes. See the function for the measurement.
+    # The knob is read when the @triton.autotune decorators run, i.e. while
+    # ``import flag_gems`` executes. See the function for the measurement.
     autotune.enable_cache(accelerator)
 
-    # Eagerly import FlagGems to avoid deep import chain during dispatch.
-    # FlagGems has a deep lazy import chain (fused → FLA → utils → models → sqlalchemy)
-    # that can exceed Python's recursion limit when triggered inside PyTorch dispatch.
-    #
-    # Not just ImportError: FlagGems' vendor autodetect raises RuntimeError("No
-    # device were detected on your machine") when it is installed but cannot
-    # identify the backend -- which is the normal state on a vendor box whose
-    # Triton plugin is absent, and must not take down device init. The FlagGems
-    # kernels are optional everywhere; whatever is not registered runs on the
-    # native or CPU path.
-    try:
-        import flag_gems  # noqa: F401
-    except Exception:
-        pass  # FlagGems unavailable or undetectable here, skip
+
+def apply_post_import_patches(accelerator: str) -> bool:
+    """Install post-import FlagGems runtime/op/launch patches once ready.
+
+    Returns True once the patches have been installed for the currently loaded
+    ``flag_gems`` module, or False if ``flag_gems`` is absent or still in the
+    middle of its own top-level import (in which case callers defer until the
+    import completes). Strictly at-most-once per loaded ``flag_gems`` module so
+    non-idempotent registrations such as ``patch_index_put`` and daemon thread
+    prewarming never run twice.
+    """
+    global _POST_IMPORT_PATCHED_MODULE
+    if _flag_gems_import_in_progress():
+        return False
+    mod = sys.modules.get("flag_gems")
+    if mod is None:
+        return False
+    if _POST_IMPORT_PATCHED_MODULE is mod:
+        return True
+
+    from . import autotune, launch, ops
 
     # Triton has to hash its own build before it can read a single compiled
     # kernel out of its on-disk cache, and that hash is the last thing that
@@ -657,3 +686,35 @@ def initialize(accelerator: str, cuda_alias_active: bool) -> None:
     # op goes through, so they have to be in place before the first one runs.
     # See the function for the measurement.
     launch.patch_pointwise_dispatch(accelerator)
+
+    _POST_IMPORT_PATCHED_MODULE = mod
+    return True
+
+
+def initialize(accelerator: str, cuda_alias_active: bool) -> None:
+    """Install compatibility for the device runtime after its first initialization."""
+    prepare_pre_import(accelerator, cuda_alias_active)
+
+    if _flag_gems_import_in_progress():
+        # ``import flag_gems`` is already on the call stack and re-entered
+        # ``_lazy_init()`` mid-import. Defer post-import patches until the
+        # outer import finishes (after ``patch_philox()`` in
+        # ``_phase_ecosystem()`` or on the next ``_lazy_init()``).
+        return
+
+    # Eagerly import FlagGems to avoid deep import chain during dispatch.
+    # FlagGems has a deep lazy import chain (fused → FLA → utils → models → sqlalchemy)
+    # that can exceed Python's recursion limit when triggered inside PyTorch dispatch.
+    #
+    # Not just ImportError: FlagGems' vendor autodetect raises RuntimeError("No
+    # device were detected on your machine") when it is installed but cannot
+    # identify the backend -- which is the normal state on a vendor box whose
+    # Triton plugin is absent, and must not take down device init. The FlagGems
+    # kernels are optional everywhere; whatever is not registered runs on the
+    # native or CPU path.
+    try:
+        import flag_gems  # noqa: F401
+    except Exception:
+        pass  # FlagGems unavailable or undetectable here, skip
+
+    apply_post_import_patches(accelerator)

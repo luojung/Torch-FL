@@ -613,6 +613,15 @@ def _phase_ecosystem() -> None:
     triton.stand_down_foreign_drivers(cuda.is_active())
     random.patch_philox(accelerator, flagos)
 
+    # If ``patch_philox`` imported ``flag_gems`` and that import re-entered
+    # ``flagos._lazy_init()`` while ``flag_gems`` was still initializing,
+    # ``runtime.initialize()`` deferred its post-import patches so they would
+    # not silently skip against a half-populated package. Finish installing
+    # them now that ``flag_gems`` is fully loaded, before any routed op caches
+    # an unpatched callable.
+    if flagos.is_initialized():
+        runtime.apply_post_import_patches(accelerator)
+
     # Correct flag_gems' layer-norm backward for 3-D+ inputs; must precede the
     # first op call, which is where the generated kernel resolves the callable.
     ops.patch_layer_norm_backward(accelerator)

@@ -135,10 +135,15 @@ def _lazy_init():
     global _initialized
     if is_initialized():
         from ..compat.flaggems.autotune import refresh_tune_space
+        from ..compat.flaggems.runtime import apply_post_import_patches
 
+        vendor = build_info().vendor
+        # Complete any post-import patches deferred when an earlier re-entrant
+        # `_lazy_init()` ran in the middle of `import flag_gems`.
+        apply_post_import_patches(vendor)
         # A lane whose first device touch happened after `import flag_gems`
         # reaches the tune-space repair only here; see the function.
-        refresh_tune_space(build_info().vendor)
+        refresh_tune_space(vendor)
         return
     _C._init()
     _initialized = True
