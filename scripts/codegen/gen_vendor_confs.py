@@ -464,16 +464,11 @@ BOXING_GAP_NOTES = {
         "whenever the layer is built without a bias, which is how norm_out is",
         "built; with the pipeline loaded as bfloat16 (sweep.py's torch_dtype)",
         "that is add.Tensor(bf16_tensor, 0.0).",
-        "argmin and mean.dim remain pinned to cuda:",
+        "argmin remains pinned to cuda:",
         "argmin over a 20-column reduction returns 20, outside the valid [0, 19],",
         "because the 32-lane kernel does not mask the tail; the survey cannot see",
         "it, since its profiles reduce over the whole of a power-of-two row.",
         "Reported as FlagGems issue #6447.",
-        "mean.dim's BW1101 kernel was optimized to 1.68x-1.82x faster than HIP on",
-        "device (8.20us vs 13.80us on [4,512,2560] bf16), improving GPU-bound LLM",
-        "prefill (-0.16%) and ResNet-50 (-0.39%), but stays pinned on boxing in the",
-        "Python-bridge conf because CallPythonOp enqueue (42.1us vs 5.2us) adds",
-        "+7.5% across 25 calls in host-bound B=1 S=128 prefill until C++ launch.",
         "whole-tensor mean passed Stage-2 acceptance including empty reductions",
         "(NaN parity with ATen) and moved to flaggems on 2026-12-24.",
         "The remaining sibling overloads stay on boxing unless individually measured",
@@ -498,6 +493,15 @@ BOXING_GAP_NOTES = {
         "scatter_add (1.03x HIP), scatter_add_ (1.03x HIP, 0.0us copy, host call",
         "2442.9us -> 55.3us), sub_.Tensor (1.00x HIP, 0.0us copy), div_.Tensor",
         "(0.99x HIP, 0.0us copy), and bmm.out (1.65x faster, 0.91x rocBLAS).",
+        "On 2026-12-29 (BW1101 / gfx938, FlagGems shared-env 951473c17, 93-case",
+        "regression matrix 0/93 GPU regressions), eight more GPU-kernel-verified",
+        "ops moved to flaggems in backends_hygon_boxing.conf (469 -> 477 FG, +24",
+        "over R9 453): cat (2.38x HIP), mean.dim (1.29x-8.22x HIP on last-dim),",
+        "mul.Tensor (0.93x-1.47x HIP), add.Tensor (0.95x-1.20x HIP), sub.Tensor",
+        "(1.00x HIP), cat.out (1.28x total GPU), mean.out (1.11x-1.21x total GPU),",
+        "and mul_.Tensor (1.02x-1.12x HIP, 0.0us copy). add.out and mul.out remain",
+        "on boxing in the boxing variant (0.52x total GPU from FLAGGEMS_OUT_ADAPTERS",
+        "out.copy_ until FlagGems adds native in-place out kernels).",
         "slice_backward is pinned to cuda for an hcu backend gap rather than for",
         "a wrong answer: the gems kernel is correct where it can run, and",
         "slice_backward faults the hardware -- 'Invalid address access' -- once",
@@ -847,7 +851,6 @@ BOXING_TRITON_GAPS = {
         "adaptive_max_pool2d",
         "adaptive_max_pool2d_backward",
         "adaptive_max_pool3d",
-        "add.Tensor",
         "add_.Tensor",
         "addbmm",
         "addbmm_",
@@ -865,7 +868,6 @@ BOXING_TRITON_GAPS = {
         "blackman_window",
         "blackman_window.periodic",
         "bmm",
-        "cat",
         "cholesky_inverse",
         "cholesky_solve",
         "cholesky_solve.out",
@@ -937,7 +939,6 @@ BOXING_TRITON_GAPS = {
         "masked_scatter_backward",
         "max_pool2d_with_indices_backward",
         "max_pool3d_with_indices_backward",
-        "mean.dim",
         "miopen_batch_norm",
         "miopen_batch_norm_backward",
         "mm",
@@ -980,7 +981,6 @@ BOXING_TRITON_GAPS = {
         "special_log_ndtr",
         "special_ndtri",
         "special_shifted_chebyshev_polynomial_t",
-        "sub.Tensor",
         "take",
         "take.out",
         "transpose.int",
@@ -3544,6 +3544,24 @@ HYGON_HOST_FLAGGEMS_MEASURED = {
     "cat.out",
 }
 
+# Hygon-specific FlagGems routes verified on BW1101 (gfx938, 2026-12-24..29,
+# Torch-FL CopyIfDifferent 070b49f7 + FlagGems shared-env 951473c17) that lie
+# outside FLAGGEMS_PYTHON_OPS_FROZEN or carry a non-Hygon global hold:
+# - mul.Tensor: in FLAGGEMS_PYTHON_OPS (not frozen); 0.93x-1.47x HIP GPU.
+# - cat.out / mean.out: FLAGGEMS_OUT_ADAPTERS registered in
+#   flaggems_python_kernels.cc; total GPU 1.28x and 1.11x-1.21x faster than HIP.
+# - mul_.Tensor: held globally for Ascend/MUSA in FLAGGEMS_HOLDS, but Hygon has
+#   native _hygon/ops/mul.py::mul_ and CopyIfDifferent eliminates copy_ (0.0us
+#   copy, 1.02x-1.12x faster than HIP across all tested shapes).
+HYGON_BOXING_FLAGGEMS_MEASURED = frozenset(
+    {
+        "mul.Tensor",
+        "cat.out",
+        "mean.out",
+        "mul_.Tensor",
+    }
+)
+
 
 def boxing_measured_python_ops(filename: str) -> set:
     """Extra FlagGems Python ops a boxing platform routes on measured evidence.
@@ -4141,7 +4159,7 @@ def build_all(conf_dir: Path) -> dict:
         # onto `py_here` -- route() takes the gap set outside the coverage sets.
         measured = boxing_measured_python_ops(sparse_conf)
         if platform == "hygon":
-            measured |= HYGON_HOST_FLAGGEMS_MEASURED
+            measured |= HYGON_HOST_FLAGGEMS_MEASURED | HYGON_BOXING_FLAGGEMS_MEASURED
         gaps -= measured
         # Same gate as the native vendors: a platform whose FlagGems Python
         # routes are not measured yet is not in FLAGGEMS_PYTHON_PLATFORMS, so
@@ -4169,6 +4187,10 @@ def build_all(conf_dir: Path) -> dict:
             )
             for op in sorted(all_ops)
         }
+        if platform == "hygon":
+            routes.update(
+                {op: "flaggems" for op in HYGON_BOXING_FLAGGEMS_MEASURED if op in routes}
+            )
         text = render(platform, "", routes, cuda_abi=True)
         if platform == "hygon":
             from native_host_policy import render_config_routes
@@ -4428,6 +4450,8 @@ def build_boxing_variants(conf_dir: Path, built: dict) -> dict:
         # that the variant cannot route a key the default conf does not.
         if platform in BOXING_VARIANT_FLAGGEMS_ROUTE_PLATFORMS:
             measured = SOFT_LOWP_FLAGGEMS_MEASURED.get(platform, set())
+            if platform == "hygon":
+                measured = measured | HYGON_BOXING_FLAGGEMS_MEASURED
             routes.update({op: "flaggems" for op in measured if op in routes})
         out[platform] = (
             render(

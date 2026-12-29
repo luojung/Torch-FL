@@ -955,7 +955,7 @@ def test_default_confs_route_only_measured_flaggems(platform):
     fg = g.flaggems_python_ops_for(platform) | g.flaggems_cpp_ops(CONF_DIR)
     measured = g.boxing_measured_python_ops(f"backends_{platform}.conf")
     if platform == "hygon":
-        measured |= g.HYGON_HOST_FLAGGEMS_MEASURED
+        measured |= g.HYGON_HOST_FLAGGEMS_MEASURED | g.HYGON_BOXING_FLAGGEMS_MEASURED
     stray = sorted(accelerated - (fg | measured))
     assert not stray, f"{platform} accelerates {stray[:5]} with no FlagGems route"
 
@@ -1073,6 +1073,8 @@ def test_boxing_variant_routes_only_ops_flaggems_registers():
         claimed -= g.SOFT_LOWP_CLAIMED_OPS.get(platform, set()) | {
             "scaled_dot_product_attention"
         }
+        if platform == "hygon":
+            claimed -= g.HYGON_BOXING_FLAGGEMS_MEASURED
         assert not claimed - registered, (
             f"{platform}: routed to flaggems but not registered: "
             f"{sorted(claimed - registered)}"
@@ -1104,6 +1106,7 @@ def test_boxing_variant_uses_only_the_flaggems_ceiling_every_platform_measured()
                 if value == "flaggems" and op in g.FLAGGEMS_PYTHON_OPS
             }
             - g.FLAGGEMS_PYTHON_OPS_FROZEN
+            - (g.HYGON_BOXING_FLAGGEMS_MEASURED if platform == "hygon" else set())
         )
         assert not over, (
             f"{platform}: {over} is outside the frozen ceiling; a variant may "

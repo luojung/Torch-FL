@@ -184,10 +184,9 @@ EXPECTED_FLAGGEMS_ROUTES: dict[str, int] = {
     # pow.Tensor_Scalar, uniform_ and where.self use the native Ascend paths;
     # eye and eye.m now have FlagGems routes. Counted from the shipped conf.
     "ascend": 215,
-    # 478: 473 + 5 ops verified on BW1101 (gfx938, 2026-12-28 CopyIfDifferent
-    # + optimized scatter_add/bmm): scatter_add, scatter_add_, sub_.Tensor,
-    # div_.Tensor, bmm.out.
-    "dcu": 478,
+    # 480: 478 + 2 GPU-verified ops (sub.Tensor, mul_.Tensor) added on
+    # 2026-12-29 (BW1101 / gfx938, CopyIfDifferent + FlagGems 951473c17).
+    "dcu": 480,
     # Isolated full-model precision checks restore SiLU to FlagGems.
     "gcu": 250,
     # The iluvatar lane's landing: the conf routes 583 ops to FlagGems, thirteen
@@ -260,10 +259,10 @@ EXPECTED_FLAGGEMS_ROUTES: dict[str, int] = {
     # ``SEEDED_DRAWOPS`` routes (583 - 2 on metax, and the same - 2 on DCU's 453:
     # the seeded ops reach FlagGems in the day-0 tables of every platform).
     "metax_boxing": 581,
-    # 467: 462 + 5 ops verified on BW1101 (gfx938, 2026-12-28): scatter_add,
-    # scatter_add_, sub_.Tensor, div_.Tensor, bmm.out; boxing retains ATen view
-    # semantics and pairs Flash forward/backward.
-    "dcu_boxing": 467,
+    # 475: 467 + 8 GPU-verified ops (cat, mean.dim, mul.Tensor, add.Tensor,
+    # sub.Tensor, cat.out, mean.out, mul_.Tensor) added on 2026-12-29; boxing
+    # retains ATen view semantics and pairs Flash forward/backward.
+    "dcu_boxing": 475,
     # TsingMicro's conf is the other hand-maintained one: 81 routes, of which 65
     # are the plain `flaggems` key, 2 spell it `flagos_python` (a log name this
     # conf uses as a route value) and 14 are metadata-view routes on the vendor.
